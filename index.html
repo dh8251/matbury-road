@@ -1286,9 +1286,9 @@ function getFiltered() {
 
 function naverSearchUrl(it) {
   if (it.url) return it.url;
-  const area = it.area || it.gu || it.sido || '';
-  const query = encodeURIComponent((it.name + ' ' + area).trim());
-  return 'https://m.map.naver.com/search2/search.naver?query=' + query;
+  const area = [it.gu, it.dong].filter(Boolean).join(' ') || it.area || it.sido || (it.addr ? it.addr.split(' ').slice(0, 3).join(' ') : '');
+  const query = encodeURIComponent([it.name, area].filter(Boolean).join(' ').trim());
+  return 'https://map.naver.com/p/search/' + query;
 }
 
 function kakaoUrl(it) {

@@ -765,8 +765,8 @@ function copyChanges() {
 
 function naverUrl(it) {
   if (it.url) return it.url;
-  const area = it.area || it.gu || it.sido || '';
-  return 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent((it.name + ' ' + area).trim());
+  const area = [it.gu, it.dong].filter(Boolean).join(' ') || it.area || it.sido || (it.addr ? it.addr.split(' ').slice(0, 3).join(' ') : '');
+  return 'https://map.naver.com/p/search/' + encodeURIComponent([it.name, area].filter(Boolean).join(' ').trim());
 }
 
 function esc(s) {
