@@ -1,4 +1,4 @@
-const CACHE = 'matjib-1025-v2';
+const CACHE = 'matjib-1025-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
   const isDoc = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
   if (isDoc) {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then(r => {
           const copy = r.clone();
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
