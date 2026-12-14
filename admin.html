@@ -303,6 +303,11 @@
     color: #b91c1c;
     border-color: #fca5a5;
   }
+  .btn-toggle.on-wish {
+    background: #fef3c7;
+    color: #b45309;
+    border-color: #fcd34d;
+  }
   .link {
     font-size: 12px;
     font-weight: 700;
@@ -536,7 +541,7 @@
   <header>
     <div>
       <h1>⚙️ 맛벌이 로드 · 관리자</h1>
-      <div class="sub">클리어 · 회식·미팅 · 비밀식당 · 별로 · 폐업 삭제 · 병원 · 새 장소 추가를 한 곳에서 관리해요</div>
+      <div class="sub">나만의 비밀 장부 · 꼭 가볼 곳 · 클리어 · 회식·미팅 · 비밀식당 · 별로 · 병원 관리</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <a class="back-btn" style="background:#15803d;" href="golf.html">⛳ 골프 &amp; 주변 맛집</a>
@@ -588,10 +593,12 @@
 const DEL_KEY = 'matbury_deleted_v1';
 const SECRET_KEY = 'matbury_secret_v1';
 const BAD_KEY = 'matbury_bad_v1';
+const WISH_KEY = 'matbury_wish_v1';
 const CUSTOM_KEY = 'matbury_custom_items_v1';
 let deletedSet = new Set(JSON.parse(localStorage.getItem(DEL_KEY) || '[]'));
 let secretSet = new Set(JSON.parse(localStorage.getItem(SECRET_KEY) || '[]'));
 let badSet = new Set(JSON.parse(localStorage.getItem(BAD_KEY) || '[]'));
+let wishSet = new Set(JSON.parse(localStorage.getItem(WISH_KEY) || '[]'));
 let customItems = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
 let tab = 'all';
 let q = '';
@@ -657,6 +664,17 @@ function toggleBad(no) {
   if (badSet.has(no)) badSet.delete(no);
   else badSet.add(no);
   localStorage.setItem(BAD_KEY, JSON.stringify([...badSet]));
+  render();
+}
+
+function isWish(no) {
+  return wishSet.has(no);
+}
+
+function toggleWish(no) {
+  if (wishSet.has(no)) wishSet.delete(no);
+  else wishSet.add(no);
+  localStorage.setItem(WISH_KEY, JSON.stringify([...wishSet]));
   render();
 }
 
@@ -750,6 +768,14 @@ function copyChanges() {
       lines.push(it ? `- [${n}] ${it.name}` : `- [${n}]`);
     });
   }
+  const wishChanged = [...wishSet];
+  if (wishChanged.length) {
+    lines.push(`\n[꼭 가볼 곳 (${wishChanged.length}곳 - 나만의 위시)]`);
+    wishChanged.forEach(n => {
+      const it = ITEM_MAP[n];
+      lines.push(it ? `- [${n}] ${it.name}` : `- [${n}]`);
+    });
+  }
 
   if (!lines.length) {
     alert('아직 변경된 내용이 없어요.');
@@ -838,12 +864,14 @@ function renderTabs() {
   const meetCnt = ITEMS.filter(it => isMeeting(it.n) && !deletedSet.has(it.n)).length;
   const secCnt = ITEMS.filter(it => isSecret(it.n) && !deletedSet.has(it.n)).length;
   const badCnt = ITEMS.filter(it => isBad(it.n) && !deletedSet.has(it.n)).length;
+  const wishCnt = ITEMS.filter(it => isWish(it.n) && !deletedSet.has(it.n)).length;
   const hospCnt = (typeof HOSPITAL_ITEMS !== 'undefined' ? HOSPITAL_ITEMS.length : 0) + customItems.filter(c => c.k === 'h').length;
   const custCnt = customItems.length;
   const delCnt = deletedSet.size;
   const allCnt = ITEMS.length - delCnt;
   const list = [
     ['all', `📋 아카이브 전체 (${allCnt})`],
+    ['wish', `📌 꼭 가볼 곳 (${wishCnt})`],
     ['secret', `🤫 비밀식당 (${secCnt})`],
     ['bad', `👎 별로 (${badCnt})`],
     ['visited', `🐾 클리어 (${visCnt})`],
@@ -872,7 +900,7 @@ function render() {
   const moreBtn = document.getElementById('moreBtn');
   const fcount = document.getElementById('fcount');
   const filters = document.getElementById('filters');
-  const isMainTab = tab === 'notice' || tab === 'visited' || tab === 'meeting' || tab === 'secret' || tab === 'bad' || tab === 'deleted' || tab === 'all';
+  const isMainTab = tab === 'notice' || tab === 'visited' || tab === 'meeting' || tab === 'secret' || tab === 'bad' || tab === 'wish' || tab === 'deleted' || tab === 'all';
   filters.style.display = isMainTab ? 'flex' : 'none';
   if (!isMainTab) { moreBtn.style.display = 'none'; fcount.textContent = ''; }
 
@@ -930,6 +958,7 @@ function render() {
     else if (tab === 'meeting' && (!isMeeting(it.n) || isDel)) return false;
     else if (tab === 'secret' && (!isSecret(it.n) || isDel)) return false;
     else if (tab === 'bad' && (!isBad(it.n) || isDel)) return false;
+    else if (tab === 'wish' && (!isWish(it.n) || isDel)) return false;
     else if (tab === 'deleted' && !isDel) return false;
     else if (tab === 'all' && isDel) return false;
 
@@ -969,12 +998,14 @@ function render() {
     const m = isMeeting(it.n);
     const sec = isSecret(it.n);
     const bad = isBad(it.n);
+    const wish = isWish(it.n);
     const kindLabel = it.k === 'p' ? `🏷️ ${it.pt || '스팟'}` : (it.k === 't' ? `✈️ ${it.pt || '여행'}` : `🍽️ ${it.cat || '맛집'}`);
     return `
       <div class="card ${isDel ? 'deleted' : ''}">
         <div class="top">
           <div class="name">${esc(it.name)}</div>
           <div style="display:flex;gap:4px;align-items:center;">
+            ${wish ? '<span class="badge" style="background:#fef3c7;color:#b45309;border-color:#fcd34d;">📌 꼭 가볼 곳</span>' : ''}
             ${sec ? '<span class="badge" style="background:#f3e8ff;color:#7e22ce;border-color:#d8b4fe;">🤫 비밀</span>' : ''}
             ${bad ? '<span class="badge" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5;">👎 별로</span>' : ''}
             <span class="badge">${esc(kindLabel)}</span>
@@ -985,6 +1016,9 @@ function render() {
         ${it.polle_url ? `<div><a class="pbadge" href="${esc(it.polle_url)}" target="_blank" rel="noopener">🟣 뽈레${it.polle_score ? ` ★${it.polle_score}` : ''}${it.polle_reviews ? ` (${Number(it.polle_reviews).toLocaleString()})` : ''}</a></div>` : ''}
         <div class="actions">
           <div class="btn-group">
+            <button class="btn-toggle ${wish ? 'on-wish' : ''}" type="button" onclick="toggleWish(${it.n})">
+              ${wish ? '📌 꼭 가볼 곳' : '꼭 가볼 곳'}
+            </button>
             <button class="btn-toggle ${v ? 'on-visit' : ''}" type="button" onclick="toggleVisited(${it.n})">
               ${v ? '🐾 맛벌이 클리어' : '클리어'}
             </button>
