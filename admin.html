@@ -325,6 +325,56 @@
     padding: 36px 12px;
     font-size: 14px;
   }
+  /* 🗺️ 지역 필터 · 더 보기 */
+  .filters {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: -4px 0 10px;
+  }
+  .filters select {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    font-family: inherit;
+    max-width: 46vw;
+  }
+  .fcount {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .more-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .more-btn:active { transform: translateY(1px); }
+  .pbadge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #f3e8ff;
+    color: #7e22ce;
+    border: 1px solid #e9d5ff;
+    text-decoration: none;
+  }
 </style>
 </head>
 <body>
@@ -512,8 +562,14 @@
   </details>
 
   <div class="tabs" id="tabs"></div>
-  <input id="q" type="search" placeholder="장소명, 주소, 카테고리 검색…" />
+  <input id="q" type="search" placeholder="장소명, 주소, 카테고리, 태그(뽈레·블루리본) 검색…" />
+  <div class="filters" id="filters">
+    <select id="fsido" aria-label="시·도 선택"></select>
+    <select id="fgu" aria-label="시·군·구 선택"></select>
+    <span class="fcount" id="fcount"></span>
+  </div>
   <div class="grid" id="grid"></div>
+  <button class="more-btn" id="moreBtn" type="button" style="display:none;">더 보기</button>
 </div>
 
 <script src="data.js"></script>
@@ -525,6 +581,10 @@ let deletedSet = new Set(JSON.parse(localStorage.getItem(DEL_KEY) || '[]'));
 let customItems = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
 let tab = 'notice';
 let q = '';
+let regionSido = '';
+let regionGu = '';
+let listLimit = 100;
+const PAGE_SIZE = 100;
 
 function isVisited(no) {
   const saved = localStorage.getItem('visited_' + no);
@@ -648,6 +708,61 @@ function esc(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+function sidoName(it) {
+  const s = it.sido || '';
+  if (s === '서울') return '서울특별시';
+  if (!s && it.addr) {
+    if (it.addr.startsWith('서울')) return '서울특별시';
+    if (it.addr.startsWith('경기')) return '경기도';
+    if (it.addr.startsWith('전남') || it.addr.startsWith('전라남도')) return '전남광주통합특별시';
+  }
+  return s;
+}
+
+function aliveItems() {
+  return ITEMS.filter(it => !deletedSet.has(it.n));
+}
+
+function buildRegionSelects() {
+  const sidoSel = document.getElementById('fsido');
+  const guSel = document.getElementById('fgu');
+  const base = aliveItems();
+
+  const sidoCount = new Map();
+  base.forEach(it => {
+    const s = sidoName(it);
+    if (s) sidoCount.set(s, (sidoCount.get(s) || 0) + 1);
+  });
+  const sidos = [...sidoCount.entries()].sort((a, b) => b[1] - a[1]);
+  sidoSel.innerHTML = `<option value="">📍 시·도 전체 (${base.length.toLocaleString()})</option>` +
+    sidos.map(([s, n]) => `<option value="${esc(s)}"${regionSido === s ? ' selected' : ''}>${esc(s)} (${n.toLocaleString()})</option>`).join('');
+
+  const guCount = new Map();
+  base.forEach(it => {
+    if (regionSido && sidoName(it) !== regionSido) return;
+    const g = it.gu || '';
+    if (!g) return;
+    guCount.set(g, (guCount.get(g) || 0) + 1);
+  });
+  const gus = [...guCount.entries()].sort((a, b) => b[1] - a[1]);
+  guSel.innerHTML = `<option value="">구·시 전체</option>` +
+    gus.map(([g, n]) => `<option value="${esc(g)}"${regionGu === g ? ' selected' : ''}>${esc(g)} (${n.toLocaleString()})</option>`).join('');
+  guSel.disabled = !gus.length;
+}
+
+function setRegionSido(v) {
+  regionSido = v;
+  regionGu = '';
+  listLimit = PAGE_SIZE;
+  render();
+}
+
+function setRegionGu(v) {
+  regionGu = v;
+  listLimit = PAGE_SIZE;
+  render();
+}
+
 function renderTabs() {
   const ntcCnt = ITEMS.filter(it => it.ntc && !deletedSet.has(it.n)).length;
   const visCnt = ITEMS.filter(it => isVisited(it.n) && !deletedSet.has(it.n)).length;
@@ -672,13 +787,21 @@ function renderTabs() {
 
 function setTab(k) {
   tab = k;
+  listLimit = PAGE_SIZE;
   render();
 }
 
 function render() {
   renderTabs();
+  buildRegionSelects();
   const ql = q.trim().toLowerCase();
   const grid = document.getElementById('grid');
+  const moreBtn = document.getElementById('moreBtn');
+  const fcount = document.getElementById('fcount');
+  const filters = document.getElementById('filters');
+  const isMainTab = tab === 'notice' || tab === 'visited' || tab === 'meeting' || tab === 'deleted' || tab === 'all';
+  filters.style.display = isMainTab ? 'flex' : 'none';
+  if (!isMainTab) { moreBtn.style.display = 'none'; fcount.textContent = ''; }
 
   if (tab === 'hospital') {
     const base = (typeof HOSPITAL_ITEMS !== 'undefined' ? HOSPITAL_ITEMS : []).map(h => ({ ...h, isCustom: false }));
@@ -727,7 +850,7 @@ function render() {
     return;
   }
 
-  let list = ITEMS.filter(it => {
+  const matched = ITEMS.filter(it => {
     const isDel = deletedSet.has(it.n);
     if (tab === 'notice' && (!it.ntc || isDel)) return false;
     else if (tab === 'visited' && (!isVisited(it.n) || isDel)) return false;
@@ -735,18 +858,34 @@ function render() {
     else if (tab === 'deleted' && !isDel) return false;
     else if (tab === 'all' && isDel) return false;
 
+    if (regionSido && sidoName(it) !== regionSido) return false;
+    if (regionGu && (it.gu || '') !== regionGu) return false;
+
     if (ql) {
-      const text = (it.name + ' ' + (it.addr || '') + ' ' + (it.cat || '') + ' ' + (it.ntc || '')).toLowerCase();
+      const text = (it.name + ' ' + (it.addr || '') + ' ' + (it.cat || '') + ' ' + (it.cg || '') + ' ' +
+        (it.ntc || '') + ' ' + (it.memo || '') + ' ' + (it.tags || []).join(' ')).toLowerCase();
       if (!text.includes(ql)) return false;
     }
     return true;
   });
 
-  if (!ql && list.length > 100) list = list.slice(0, 100);
+  const total = matched.length;
+  const list = matched.slice(0, listLimit);
+  fcount.textContent = total
+    ? `${total.toLocaleString()}곳 중 ${list.length.toLocaleString()}곳 표시`
+    : '';
 
-  if (!list.length) {
-    grid.innerHTML = `<div class="empty">표시할 항목이 없어요.</div>`;
+  if (!total) {
+    moreBtn.style.display = 'none';
+    grid.innerHTML = `<div class="empty">표시할 항목이 없어요.${regionSido || regionGu ? ' 지역 필터를 바꿔 보세요.' : ''}</div>`;
     return;
+  }
+
+  if (total > list.length) {
+    moreBtn.style.display = 'block';
+    moreBtn.textContent = `더 보기 (${(total - list.length).toLocaleString()}곳 남음)`;
+  } else {
+    moreBtn.style.display = 'none';
   }
 
   grid.innerHTML = list.map(it => {
@@ -762,6 +901,7 @@ function render() {
         </div>
         ${it.ntc ? `<div class="warn">${esc(it.ntc)}</div>` : ''}
         <div class="addr">${esc(it.addr || '주소 정보 없음')}</div>
+        ${it.polle_url ? `<div><a class="pbadge" href="${esc(it.polle_url)}" target="_blank" rel="noopener">🟣 뽈레${it.polle_score ? ` ★${it.polle_score}` : ''}${it.polle_reviews ? ` (${Number(it.polle_reviews).toLocaleString()})` : ''}</a></div>` : ''}
         <div class="actions">
           <div class="btn-group">
             <button class="btn-toggle ${v ? 'on-visit' : ''}" type="button" onclick="toggleVisited(${it.n})">
@@ -788,6 +928,15 @@ function render() {
 
 document.getElementById('q').addEventListener('input', e => {
   q = e.target.value;
+  listLimit = PAGE_SIZE;
+  render();
+});
+
+document.getElementById('fsido').addEventListener('change', e => setRegionSido(e.target.value));
+document.getElementById('fgu').addEventListener('change', e => setRegionGu(e.target.value));
+
+document.getElementById('moreBtn').addEventListener('click', () => {
+  listLimit += PAGE_SIZE;
   render();
 });
 

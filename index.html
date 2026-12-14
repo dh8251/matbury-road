@@ -345,6 +345,17 @@
     padding: 2px 7px;
     border-radius: 6px;
   }
+  .badge-polle {
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #f3e8ff;
+    color: #7e22ce;
+    padding: 2px 7px;
+    border-radius: 6px;
+    text-decoration: none;
+    border: 1px solid #e9d5ff;
+  }
+  .badge-polle:active { opacity: 0.7; }
   .actions {
     display: flex;
     justify-content: space-between;
@@ -943,7 +954,7 @@
     <div class="hdr-row">
       <div>
         <h1 class="brand"><span class="brand-mark"><img src="matbury_logo_mark.png" alt="matbury 로고" width="34" height="34" /></span><span class="brand-name">맛벌이 로드</span></h1>
-        <div class="sub">맛집 1,979 · 라이프·스팟 170 · 여행 487 · 총 2,636곳 아카이브</div>
+        <div class="sub" id="archiveSub">맛집 2,321 · 라이프·스팟 170 · 여행 487 · 총 2,978곳 아카이브</div>
         <div class="sub2">가본 곳 <span id="visitedCount">0</span>곳 · 회식·미팅 <span id="meetingCount">0</span>곳 · 가격대 Google Maps 기준</div>
       </div>
       <div class="hdr-btns">
@@ -959,7 +970,7 @@
       <button class="vt-btn" id="vtCourse" type="button" onclick="setView('course')">🧭 추천 동선</button>
     </div>
   <div class="search-row">
-    <input id="q" type="search" placeholder="맛집·블루리본·전현무계획·여행·계곡·숙소·라이프스팟 검색…" />
+    <input id="q" type="search" placeholder="맛집·블루리본·전현무계획·뽈레·여행·계곡·숙소·라이프스팟 검색…" />
     <div class="strip" id="kindStrip"></div>
     <div class="strip" id="regionStrip"></div>
     <div class="strip" id="catStrip"></div>
@@ -976,6 +987,7 @@
       <button class="mini-pill" data-mode="tag:회식·미팅" type="button">🤝 회식·미팅</button>
       <button class="mini-pill" data-mode="tag:🎖️ 블루리본" type="button">🎖️ 블루리본</button>
       <button class="mini-pill" data-mode="tag:📺 전현무계획" type="button">📺 전현무계획</button>
+      <button class="mini-pill" data-mode="tag:🟣 뽈레" type="button">🟣 뽈레</button>
       <button class="mini-pill" data-mode="notice" type="button">폐업·이전 주의</button>
     </div>
   </div>
@@ -1073,6 +1085,7 @@ const FOOD_CATS = [
   ['한식·백반·한정식', '한식·백반'],
   ['카페·디저트·베이커리', '카페·디저트'],
   ['양식·이탈리안·프렌치', '양식·이탈리안'],
+  ['아시안(베트남·태국 등)', '아시안·세계'],
   ['중식', '중식'],
   ['일식·이자카야·라멘', '일식·이자카야'],
   ['국밥·탕·해장국', '국밥·탕'],
@@ -1305,7 +1318,10 @@ function cardHTML(it) {
   if (isPlace(it) || isTravel(it)) return placeCardHTML(it);
   const v = isVisited(it.n);
   const ntcBadge = it.ntc ? `<span class="badge-warn">${esc(it.ntc)}</span>` : '';
-  const tagBadges = (it.tags || []).filter(t => t !== '한식·고기' && t !== '중식·서양식').map(t => `<span class="badge-tag">${esc(t)}</span>`).join('');
+  const polleBadge = it.polle_url
+    ? `<a class="badge-polle" href="${esc(it.polle_url)}" target="_blank" rel="noopener">🟣 뽈레${it.polle_score ? ` ★${it.polle_score}` : ''}${it.polle_reviews ? ` (${Number(it.polle_reviews).toLocaleString()})` : ''}</a>`
+    : '';
+  const tagBadges = (it.tags || []).filter(t => t !== '한식·고기' && t !== '중식·서양식' && t !== '🟣 뽈레').map(t => `<span class="badge-tag">${esc(t)}</span>`).join('');
   const lbls = (it.lbl || []).map(l => `<span class="badge-lbl">${esc(l)}</span>`).join('');
   const distBadge = (state.sortNear && state.myLat !== null && hasXY(it))
     ? `<span class="dist">${fmtDist(distKm(state.myLat, state.myLng, it.lat, it.lng))}</span>` : '';
@@ -1317,7 +1333,7 @@ function cardHTML(it) {
         <div class="right-tags">${distBadge}${it.pr ? `<span class="price">${esc(it.pr)}</span>` : ''}<span class="cat">${esc(it.cat || '기타')}</span></div>
       </div>
       <div class="addr">${esc(it.addr || '주소 정보 없음')}</div>
-      ${(ntcBadge || tagBadges || lbls || it.memo) ? `<div class="badges">${ntcBadge}${tagBadges}${lbls}${it.memo ? `<span class="badge-lbl">📝 ${esc(it.memo)}</span>` : ''}</div>` : ''}
+      ${(ntcBadge || polleBadge || tagBadges || lbls || it.memo) ? `<div class="badges">${ntcBadge}${polleBadge}${tagBadges}${lbls}${it.memo ? `<span class="badge-lbl">📝 ${esc(it.memo)}</span>` : ''}</div>` : ''}
       <div class="actions">
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           ${v ? `<span class="stamp-visited">🐾 맛벌이 클리어</span>` : ''}
@@ -1710,6 +1726,18 @@ document.getElementById('pickBtn').addEventListener('click', () => {
   let c = 0;
   for (let i = 0; i < ITEMS.length; i++) if (hasXY(ITEMS[i])) c++;
   document.getElementById('vtMap').innerHTML = `🗺️ 지도 보기 <span class="vt-n">${c.toLocaleString()}곳</span>`;
+})();
+
+(function updateArchiveSub() {
+  let food = 0, place = 0, travel = 0;
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i];
+    if (it.k === 't') travel++;
+    else if (it.k === 'p') place++;
+    else food++;
+  }
+  const el = document.getElementById('archiveSub');
+  if (el) el.textContent = `맛집 ${food.toLocaleString()} · 라이프·스팟 ${place.toLocaleString()} · 여행 ${travel.toLocaleString()} · 총 ${ITEMS.length.toLocaleString()}곳 아카이브`;
 })();
 
 updateVisitedCount();
