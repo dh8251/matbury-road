@@ -772,8 +772,8 @@ function renderMap() {
   if (!lMap) {
     const center = userPos ? [userPos.lat, userPos.lng] : [37.5145, 127.1066];
     lMap = L.map('mapView').setView(center, userPos ? 13 : 11);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(lMap);
     lCluster = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 45 });
