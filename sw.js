@@ -1,4 +1,4 @@
-const CACHE = 'matbury-1025-v5';
+const CACHE = 'matbury-1025-v6';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
