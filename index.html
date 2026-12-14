@@ -1122,8 +1122,11 @@ const TRAVEL_CATS = [
 
 const DELETED_SET = new Set(JSON.parse(localStorage.getItem('matbury_deleted_v1') || '[]'));
 const SECRET_SET = new Set(JSON.parse(localStorage.getItem('matbury_secret_v1') || '[]'));
+const BAD_SET = new Set(JSON.parse(localStorage.getItem('matbury_bad_v1') || '[]'));
 function isDeleted(no) { return DELETED_SET.has(no); }
 function isSecret(no) { return SECRET_SET.has(no); }
+function isBad(no) { return BAD_SET.has(no); }
+function isHidden(no) { return isDeleted(no) || isSecret(no) || isBad(no); }
 
 let state = {
   region: 'all',
@@ -1175,7 +1178,7 @@ function toggleMeeting(no) {
 function updateVisitedCount() {
   let vcnt = 0, mcnt = 0;
   for (let i = 0; i < ITEMS.length; i++) {
-    if (isDeleted(ITEMS[i].n) || isSecret(ITEMS[i].n)) continue;
+    if (isHidden(ITEMS[i].n)) continue;
     if (isVisited(ITEMS[i].n)) vcnt++;
     if (isMeeting(ITEMS[i].n)) mcnt++;
   }
@@ -1251,7 +1254,7 @@ function haystack(it) {
 function getFiltered() {
   const q = state.q.trim().toLowerCase();
   let list = ITEMS.filter(it => {
-    if (isDeleted(it.n) || isSecret(it.n)) return false;
+    if (isHidden(it.n)) return false;
     if (!matchKind(it, state.kind)) return false;
     if (!matchRegion(it, state.region)) return false;
     if (!matchCat(it, state.kind, state.cat)) return false;
@@ -1388,7 +1391,7 @@ function stripBaseItems() {
   const base = [];
   for (let i = 0; i < ITEMS.length; i++) {
     const it = ITEMS[i];
-    if (isDeleted(it.n) || isSecret(it.n)) continue;
+    if (isHidden(it.n)) continue;
     if (q && !haystack(it).includes(q)) continue;
     base.push(it);
   }
@@ -1725,7 +1728,7 @@ document.getElementById('pickBtn').addEventListener('click', () => {
 (function initMapLabel() {
   let c = 0;
   for (let i = 0; i < ITEMS.length; i++) {
-    if (isDeleted(ITEMS[i].n) || isSecret(ITEMS[i].n)) continue;
+    if (isHidden(ITEMS[i].n)) continue;
     if (hasXY(ITEMS[i])) c++;
   }
   document.getElementById('vtMap').innerHTML = `🗺️ 지도 보기 <span class="vt-n">${c.toLocaleString()}곳</span>`;
@@ -1735,7 +1738,7 @@ document.getElementById('pickBtn').addEventListener('click', () => {
   let food = 0, place = 0, travel = 0, total = 0;
   for (let i = 0; i < ITEMS.length; i++) {
     const it = ITEMS[i];
-    if (isDeleted(it.n) || isSecret(it.n)) continue;
+    if (isHidden(it.n)) continue;
     total++;
     if (it.k === 't') travel++;
     else if (it.k === 'p') place++;
@@ -1887,7 +1890,7 @@ function courseMatchQ(it) {
 }
 
 function courseBaseOK(it) {
-  if (isDeleted(it.n) || isSecret(it.n)) return false;
+  if (isHidden(it.n)) return false;
   if (!hasXY(it)) return false;
   if ((it.ntc || '').indexOf('폐업') >= 0) return false;
   return true;
@@ -1895,7 +1898,7 @@ function courseBaseOK(it) {
 
 /* ── 코스에 담긴 곳 ── */
 function courseStops() {
-  return courseState.stops.map(n => ITEM_MAP[n]).filter(it => it && !isDeleted(it.n) && !isSecret(it.n));
+  return courseState.stops.map(n => ITEM_MAP[n]).filter(it => it && !isHidden(it.n));
 }
 
 function saveCourse() {
@@ -1914,7 +1917,7 @@ function loadCourse() {
     const raw = JSON.parse(localStorage.getItem(COURSE_KEY) || 'null');
     if (!raw) return;
     if (Array.isArray(raw.stops)) {
-      courseState.stops = raw.stops.filter(n => ITEM_MAP[n] && hasXY(ITEM_MAP[n]) && !isDeleted(n) && !isSecret(n));
+      courseState.stops = raw.stops.filter(n => ITEM_MAP[n] && hasXY(ITEM_MAP[n]) && !isHidden(n));
     }
     if (raw.sido) courseState.sido = raw.sido;
     if (raw.gu) courseState.gu = raw.gu;

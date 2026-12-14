@@ -298,6 +298,11 @@
     color: #7e22ce;
     border-color: #d8b4fe;
   }
+  .btn-toggle.on-bad {
+    background: #fee2e2;
+    color: #b91c1c;
+    border-color: #fca5a5;
+  }
   .link {
     font-size: 12px;
     font-weight: 700;
@@ -531,7 +536,7 @@
   <header>
     <div>
       <h1>⚙️ 맛벌이 로드 · 관리자</h1>
-      <div class="sub">클리어 · 회식·미팅 · 비밀식당 · 폐업 삭제 · 병원 · 새 장소 추가를 한 곳에서 관리해요</div>
+      <div class="sub">클리어 · 회식·미팅 · 비밀식당 · 별로 · 폐업 삭제 · 병원 · 새 장소 추가를 한 곳에서 관리해요</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
       <a class="back-btn" style="background:#15803d;" href="golf.html">⛳ 골프 &amp; 주변 맛집</a>
@@ -582,9 +587,11 @@
 <script>
 const DEL_KEY = 'matbury_deleted_v1';
 const SECRET_KEY = 'matbury_secret_v1';
+const BAD_KEY = 'matbury_bad_v1';
 const CUSTOM_KEY = 'matbury_custom_items_v1';
 let deletedSet = new Set(JSON.parse(localStorage.getItem(DEL_KEY) || '[]'));
 let secretSet = new Set(JSON.parse(localStorage.getItem(SECRET_KEY) || '[]'));
+let badSet = new Set(JSON.parse(localStorage.getItem(BAD_KEY) || '[]'));
 let customItems = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
 let tab = 'all';
 let q = '';
@@ -639,6 +646,17 @@ function toggleSecret(no) {
   if (secretSet.has(no)) secretSet.delete(no);
   else secretSet.add(no);
   localStorage.setItem(SECRET_KEY, JSON.stringify([...secretSet]));
+  render();
+}
+
+function isBad(no) {
+  return badSet.has(no);
+}
+
+function toggleBad(no) {
+  if (badSet.has(no)) badSet.delete(no);
+  else badSet.add(no);
+  localStorage.setItem(BAD_KEY, JSON.stringify([...badSet]));
   render();
 }
 
@@ -720,6 +738,14 @@ function copyChanges() {
   if (secChanged.length) {
     lines.push(`\n[비밀식당 (${secChanged.length}곳 - 아카이브 비공개)]`);
     secChanged.forEach(n => {
+      const it = ITEM_MAP[n];
+      lines.push(it ? `- [${n}] ${it.name}` : `- [${n}]`);
+    });
+  }
+  const badChanged = [...badSet];
+  if (badChanged.length) {
+    lines.push(`\n[별로인 곳 (${badChanged.length}곳 - 아카이브 제외)]`);
+    badChanged.forEach(n => {
       const it = ITEM_MAP[n];
       lines.push(it ? `- [${n}] ${it.name}` : `- [${n}]`);
     });
@@ -811,6 +837,7 @@ function renderTabs() {
   const visCnt = ITEMS.filter(it => isVisited(it.n) && !deletedSet.has(it.n)).length;
   const meetCnt = ITEMS.filter(it => isMeeting(it.n) && !deletedSet.has(it.n)).length;
   const secCnt = ITEMS.filter(it => isSecret(it.n) && !deletedSet.has(it.n)).length;
+  const badCnt = ITEMS.filter(it => isBad(it.n) && !deletedSet.has(it.n)).length;
   const hospCnt = (typeof HOSPITAL_ITEMS !== 'undefined' ? HOSPITAL_ITEMS.length : 0) + customItems.filter(c => c.k === 'h').length;
   const custCnt = customItems.length;
   const delCnt = deletedSet.size;
@@ -818,6 +845,7 @@ function renderTabs() {
   const list = [
     ['all', `📋 아카이브 전체 (${allCnt})`],
     ['secret', `🤫 비밀식당 (${secCnt})`],
+    ['bad', `👎 별로 (${badCnt})`],
     ['visited', `🐾 클리어 (${visCnt})`],
     ['meeting', `🤝 회식·미팅 (${meetCnt})`],
     ['notice', `⚠️ 폐업·주의 (${ntcCnt})`],
@@ -844,7 +872,7 @@ function render() {
   const moreBtn = document.getElementById('moreBtn');
   const fcount = document.getElementById('fcount');
   const filters = document.getElementById('filters');
-  const isMainTab = tab === 'notice' || tab === 'visited' || tab === 'meeting' || tab === 'secret' || tab === 'deleted' || tab === 'all';
+  const isMainTab = tab === 'notice' || tab === 'visited' || tab === 'meeting' || tab === 'secret' || tab === 'bad' || tab === 'deleted' || tab === 'all';
   filters.style.display = isMainTab ? 'flex' : 'none';
   if (!isMainTab) { moreBtn.style.display = 'none'; fcount.textContent = ''; }
 
@@ -901,6 +929,7 @@ function render() {
     else if (tab === 'visited' && (!isVisited(it.n) || isDel)) return false;
     else if (tab === 'meeting' && (!isMeeting(it.n) || isDel)) return false;
     else if (tab === 'secret' && (!isSecret(it.n) || isDel)) return false;
+    else if (tab === 'bad' && (!isBad(it.n) || isDel)) return false;
     else if (tab === 'deleted' && !isDel) return false;
     else if (tab === 'all' && isDel) return false;
 
@@ -939,6 +968,7 @@ function render() {
     const v = isVisited(it.n);
     const m = isMeeting(it.n);
     const sec = isSecret(it.n);
+    const bad = isBad(it.n);
     const kindLabel = it.k === 'p' ? `🏷️ ${it.pt || '스팟'}` : (it.k === 't' ? `✈️ ${it.pt || '여행'}` : `🍽️ ${it.cat || '맛집'}`);
     return `
       <div class="card ${isDel ? 'deleted' : ''}">
@@ -946,6 +976,7 @@ function render() {
           <div class="name">${esc(it.name)}</div>
           <div style="display:flex;gap:4px;align-items:center;">
             ${sec ? '<span class="badge" style="background:#f3e8ff;color:#7e22ce;border-color:#d8b4fe;">🤫 비밀</span>' : ''}
+            ${bad ? '<span class="badge" style="background:#fee2e2;color:#b91c1c;border-color:#fca5a5;">👎 별로</span>' : ''}
             <span class="badge">${esc(kindLabel)}</span>
           </div>
         </div>
@@ -964,6 +995,9 @@ function render() {
             ` : ''}
             <button class="btn-toggle ${sec ? 'on-secret' : ''}" type="button" onclick="toggleSecret(${it.n})">
               ${sec ? '🤫 비밀식당' : '비밀식당'}
+            </button>
+            <button class="btn-toggle ${bad ? 'on-bad' : ''}" type="button" onclick="toggleBad(${it.n})">
+              ${bad ? '👎 별로' : '별로'}
             </button>
           </div>
           <div class="btn-group" style="align-items:center;">
