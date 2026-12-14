@@ -2166,6 +2166,22 @@ function renderCourseRoute() {
     return;
   }
   let html = '';
+  if (courseState.myLat !== null && courseState.myLng !== null && stops.length && hasXY(stops[0])) {
+    const first = stops[0];
+    const km0 = distKm(courseState.myLat, courseState.myLng, first.lat, first.lng);
+    const mins0 = courseLegMinutes(km0);
+    const walk0 = km0 <= 1.2;
+    const txt0 = walk0 ? `🔵 내 위치에서 도보 약 ${mins0}분 · ${fmtDist(km0)}` : `🔵 내 위치에서 이동 약 ${mins0}분 · ${fmtDist(km0)}`;
+    const k0 = `https://map.kakao.com/link/by/${walk0 ? 'walk' : 'traffic'}/내위치,${courseState.myLat},${courseState.myLng}/${encodeURIComponent(first.name)},${first.lat},${first.lng}`;
+    const n0 = `https://map.naver.com/index.nhn?slng=${courseState.myLng}&slat=${courseState.myLat}&stext=${encodeURIComponent('내 위치')}&elng=${first.lng}&elat=${first.lat}&etext=${encodeURIComponent(first.name)}&menu=route`;
+    html += `<div class="leg2" style="margin-bottom:6px;background:var(--accent-soft);border-radius:10px;padding:6px 10px;">
+      <span style="color:var(--accent);font-weight:700;">${txt0}</span>
+      <div class="leg-links2">
+        <a href="${k0}" target="_blank" rel="noopener">카카오 →</a>
+        <a href="${n0}" target="_blank" rel="noopener">네이버 →</a>
+      </div>
+    </div>`;
+  }
   stops.forEach((it, i) => {
     html += courseStopHTML(it, i, stops.length);
     if (i < stops.length - 1) html += courseLegHTML(it, stops[i + 1]);
@@ -2209,6 +2225,14 @@ function renderCourseMap(stops) {
       .addTo(courseLayer);
     latlngs.push([it.lat, it.lng]);
   });
+  if (courseState.myLat !== null && courseState.myLng !== null) {
+    L.circleMarker([courseState.myLat, courseState.myLng], {
+      radius: 7, color: '#ffffff', weight: 2.5, fillColor: '#2563EB', fillOpacity: 1
+    }).bindPopup('🔵 내 현재 위치').addTo(courseLayer);
+    if (courseState.sido === 'near' || latlngs.length === 1) {
+      latlngs.push([courseState.myLat, courseState.myLng]);
+    }
+  }
   if (latlngs.length > 1) {
     L.polyline(latlngs, { color: '#2563EB', weight: 4, dashArray: '8, 8', opacity: 0.9 }).addTo(courseLayer);
     courseMap.fitBounds(latlngs, { padding: [34, 34], maxZoom: 15 });
@@ -2404,19 +2428,29 @@ function pickCourseNear() {
     return;
   }
   courseState.sido = 'near';
+  if (state.myLat !== null && state.myLng !== null) {
+    courseState.myLat = state.myLat;
+    courseState.myLng = state.myLng;
+    courseState.listLimit = 40;
+    saveCourse();
+  }
   renderCourseAll();
-  showCourseToast('내 위치 확인 중…');
+  if (courseState.myLat === null) showCourseToast('내 위치 확인 중…');
   navigator.geolocation.getCurrentPosition(pos => {
     courseState.myLat = pos.coords.latitude;
     courseState.myLng = pos.coords.longitude;
+    state.myLat = courseState.myLat;
+    state.myLng = courseState.myLng;
     courseState.listLimit = 40;
     saveCourse();
     renderCourseAll();
   }, () => {
-    showCourseToast('위치 권한이 필요해요. 서울·송파구로 돌아갑니다');
-    courseState.sido = '서울';
-    courseState.gu = '송파구';
-    renderCourseAll();
+    if (courseState.myLat === null) {
+      showCourseToast('위치 권한이 필요해요. 서울·송파구로 돌아갑니다');
+      courseState.sido = '서울';
+      courseState.gu = '송파구';
+      renderCourseAll();
+    }
   }, { enableHighAccuracy: true, timeout: 10000 });
 }
 
