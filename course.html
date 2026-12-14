@@ -260,7 +260,8 @@
 <script src="data.js"></script>
 <script>
 const DELETED_SET = new Set(JSON.parse(localStorage.getItem('matbury_deleted_v1') || '[]'));
-const VALID_XY = ITEMS.filter(it => !DELETED_SET.has(it.n) && typeof it.lat === 'number' && typeof it.lng === 'number' && !(it.ntc || '').includes('폐업'));
+const SECRET_SET = new Set(JSON.parse(localStorage.getItem('matbury_secret_v1') || '[]'));
+const VALID_XY = ITEMS.filter(it => !DELETED_SET.has(it.n) && !SECRET_SET.has(it.n) && typeof it.lat === 'number' && typeof it.lng === 'number' && !(it.ntc || '').includes('폐업'));
 
 let course = [null, null, null];
 let candidates = [[], [], []];
