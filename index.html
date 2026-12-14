@@ -478,14 +478,69 @@
 <style>
   #mapView {
     display: none;
-    height: calc(100vh - 205px);
-    min-height: 420px;
+    height: 38vh;
+    min-height: 250px;
+    max-height: 360px;
     max-width: 900px;
-    margin: 10px auto 20px;
+    margin: 6px auto 10px;
     border-radius: 14px;
     overflow: hidden;
     border: 1px solid var(--line);
     box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .map-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 4px 0 4px;
+  }
+  .my-loc-btn {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: #1A73E8;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .map-selected {
+    display: none;
+    background: #FFFDF9;
+    border: 2px solid var(--accent);
+    border-radius: 14px;
+    padding: 12px;
+    margin: 8px 0 12px;
+  }
+  .map-sel-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .map-sel-close {
+    border: none;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .map-sel-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  @media (min-width: 680px) {
+    .map-sel-list { grid-template-columns: 1fr 1fr; }
   }
   .view-toggle {
     display: flex;
@@ -556,8 +611,12 @@
     </div>
   </div>
 
-  <div class="map-note" id="mapCount" style="display:none;"></div>
-  <div id="mapView" style="display:none;height:70vh;min-height:420px;border-radius:14px;overflow:hidden;margin-top:4px;"></div>
+  <div class="map-bar" id="mapBar">
+    <div class="map-note" id="mapCount" style="margin:0;"></div>
+    <button class="my-loc-btn" id="mapLocBtn" type="button" onclick="locateOnMap(true)">🔵 내 위치</button>
+  </div>
+  <div id="mapView"></div>
+  <div class="map-selected" id="mapSelected"></div>
   <div class="grid" id="grid"></div>
   <button class="more-btn" id="moreBtn" type="button" style="display:none;">더 보기</button>
 </div>
@@ -600,6 +659,7 @@ const REGIONS = [
 const KINDS = [
   ['all', '전체'],
   ['food', '🍽️ 맛집'],
+  ['places', '🎡 가볼만한 곳'],
   ['전시', '🎨 무료 전시'],
   ['팝업', '🎪 연말 팝업'],
   ['PLACE', '🛍️ PLACE'],
@@ -715,6 +775,7 @@ function matchRegion(it, r) {
 function matchKind(it, k) {
   if (k === 'all') return true;
   if (k === 'food') return !isPlace(it);
+  if (k === 'places') return isPlace(it);
   return isPlace(it) && it.pt === k;
 }
 
@@ -900,29 +961,76 @@ function setCat(k) {
 let viewMode = 'list';
 let lMap = null;
 let lCluster = null;
+let lUserLayer = null;
+
+function showMapSelection(items, title) {
+  const box = document.getElementById('mapSelected');
+  if (!items || !items.length) {
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }
+  box.style.display = 'block';
+  box.innerHTML = `
+    <div class="map-sel-hdr">
+      <span>📍 ${esc(title || '선택한 장소')}</span>
+      <button class="map-sel-close" type="button" onclick="showMapSelection(null)">닫기 ✕</button>
+    </div>
+    <div class="map-sel-list">${items.map(cardHTML).join('')}</div>
+  `;
+}
+
+function drawUserMarker() {
+  if (!lMap || !lUserLayer) return;
+  lUserLayer.clearLayers();
+  if (typeof state.myLat !== 'number' || typeof state.myLng !== 'number') return;
+  const pos = [state.myLat, state.myLng];
+  L.circleMarker(pos, {
+    radius: 18, color: '#1A73E8', weight: 1, fillColor: '#1A73E8', fillOpacity: 0.16
+  }).addTo(lUserLayer);
+  L.circleMarker(pos, {
+    radius: 7, color: '#ffffff', weight: 3, fillColor: '#1A73E8', fillOpacity: 1
+  }).bindTooltip('내 현재 위치', { direction: 'top' }).addTo(lUserLayer);
+}
+
+function locateOnMap(centerNow) {
+  const btn = document.getElementById('mapLocBtn');
+  if (!navigator.geolocation) {
+    if (btn) btn.textContent = '위치 미지원';
+    return;
+  }
+  if (btn) btn.textContent = '🔵 확인 중…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    state.myLat = pos.coords.latitude;
+    state.myLng = pos.coords.longitude;
+    if (btn) btn.textContent = '🔵 내 위치';
+    drawUserMarker();
+    if (lMap && centerNow) {
+      lMap.setView([state.myLat, state.myLng], 14);
+    }
+    if (state.sortNear) render();
+  }, () => {
+    if (btn) btn.textContent = '🔵 위치 권한 필요';
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
 
 function setView(mode) {
   viewMode = mode;
   document.getElementById('vtList').classList.toggle('active', mode === 'list');
   document.getElementById('vtMap').classList.toggle('active', mode === 'map');
   const grid = document.getElementById('grid');
-  const more = document.getElementById('moreBtn');
   const mapView = document.getElementById('mapView');
-  grid.style.display = mode === 'list' ? 'grid' : 'none';
+  const mapBar = document.getElementById('mapBar');
+  grid.style.display = 'grid';
   mapView.style.display = mode === 'map' ? 'block' : 'none';
-  document.getElementById('mapCount').style.display = mode === 'map' ? 'block' : 'none';
-  if (mode === 'map') {
-    more.style.display = 'none';
-    renderMap();
+  mapBar.style.display = mode === 'map' ? 'flex' : 'none';
+  if (mode !== 'map') {
+    showMapSelection(null);
   } else {
-    const list = getFiltered();
-    if (list.length > state.limit) {
-      more.style.display = 'block';
-      more.textContent = `더 보기 (${list.length - state.limit}곳 남음)`;
-    } else {
-      more.style.display = 'none';
-    }
+    renderMap();
+    if (state.myLat === null) locateOnMap(true);
   }
+  window.__skipMapRender = true; render(); window.__skipMapRender = false;
 }
 
 function renderMap() {
@@ -931,13 +1039,20 @@ function renderMap() {
     : null;
   if (!lMap) {
     const center = userPos ? [userPos.lat, userPos.lng] : [37.5145, 127.1066];
-    lMap = L.map('mapView').setView(center, userPos ? 13 : 11);
+    lMap = L.map('mapView').setView(center, userPos ? 14 : 11);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(lMap);
     lCluster = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 45 });
+    lCluster.on('clusterclick', e => {
+      const children = e.layer.getAllChildMarkers().map(mk => mk._item).filter(Boolean);
+      if (children.length) {
+        showMapSelection(children.slice(0, 12), `클러스터 내 ${children.length}곳` + (children.length > 12 ? ' (상위 12곳)' : ''));
+      }
+    });
     lMap.addLayer(lCluster);
+    lUserLayer = L.layerGroup().addTo(lMap);
   }
   setTimeout(() => lMap.invalidateSize(), 50);
   lCluster.clearLayers();
@@ -947,6 +1062,10 @@ function renderMap() {
     const it = filtered[i];
     if (!hasXY(it)) continue;
     const m = L.marker([it.lat, it.lng]);
+    m._item = it;
+    m.on('click', () => {
+      showMapSelection([it], it.name);
+    });
     let line2 = '';
     if (isPlace(it)) {
       line2 = [it.period, it.hours].filter(Boolean).map(esc).join(' · ');
@@ -957,12 +1076,11 @@ function renderMap() {
     const navUrl = naverSearchUrl(it);
     const kko = kakaoUrl(it);
     m.bindPopup(`
-      <div style="min-width:180px;font-family:sans-serif;line-height:1.45;">
-        <div style="font-weight:800;font-size:14px;">${esc(it.name)}</div>
-        <div style="color:#666;font-size:12px;">${esc(isPlace(it) ? (it.cat + (it.venue ? ' · ' + it.venue : '')) : (it.cat || ''))}</div>
-        ${line2 ? `<div style="font-size:12px;margin-top:2px;">${line2}</div>` : ''}
-        <div style="color:#666;font-size:11.5px;margin-top:4px;">${esc(it.addr || '')}</div>
-        <div style="display:flex;gap:10px;margin-top:8px;font-size:12.5px;font-weight:700;">
+      <div style="min-width:170px;font-family:sans-serif;line-height:1.45;">
+        <div style="font-weight:800;font-size:13.5px;">${esc(it.name)}</div>
+        <div style="color:#666;font-size:11.5px;">${esc(isPlace(it) ? (it.cat + (it.venue ? ' · ' + it.venue : '')) : (it.cat || ''))}</div>
+        ${line2 ? `<div style="font-size:11.5px;margin-top:2px;">${line2}</div>` : ''}
+        <div style="display:flex;gap:10px;margin-top:6px;font-size:12px;font-weight:700;">
           <a href="${navUrl}" target="_blank" rel="noopener" style="color:#C84B31;text-decoration:none;">네이버지도 →</a>
           <a href="${kko}" target="_blank" rel="noopener" style="color:#2F6E49;text-decoration:none;">카카오맵 →</a>
         </div>
@@ -971,16 +1089,17 @@ function renderMap() {
     markers.push(m);
   }
   lCluster.addLayers(markers);
+  drawUserMarker();
   if (userPos) {
-    lMap.setView([userPos.lat, userPos.lng], 13);
+    lMap.setView([userPos.lat, userPos.lng], 14);
   } else if (markers.length && markers.length < 300) {
     lMap.fitBounds(lCluster.getBounds().pad(0.15));
   }
-  document.getElementById('mapCount').textContent = `지도에 ${markers.length.toLocaleString()}곳 표시 · 좌표 없는 곳은 목록에서 확인하세요`;
+  document.getElementById('mapCount').textContent = `지도 ${markers.length.toLocaleString()}곳 표시`;
 }
 
 function render() {
-  if (viewMode === 'map') { renderMap(); }
+  if (viewMode === 'map' && !window.__skipMapRender) { renderMap(); }
   const list = getFiltered();
   const shown = list.slice(0, state.limit);
   let foodCnt = 0;
@@ -997,9 +1116,7 @@ function render() {
     grid.innerHTML = shown.map(cardHTML).join('');
   }
   const more = document.getElementById('moreBtn');
-  if (viewMode === 'map') {
-    more.style.display = 'none';
-  } else if (list.length > state.limit) {
+  if (list.length > state.limit) {
     more.style.display = 'block';
     more.textContent = `더 보기 (${(list.length - state.limit).toLocaleString()}곳 남음)`;
   } else {
