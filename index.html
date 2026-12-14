@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#C84B31" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <link rel="apple-touch-icon" href="icon-192.png" />
-<title>🚶 맛벌이 로드 · 아카이브 (matbury)</title>
+<title>맛벌이 로드 · 아카이브 (matbury)</title>
 <meta name="description" content="맛벌이 로드 (matbury) — 맛집 1,979곳 · 라이프·스팟 170곳 · 여행 487곳 · 총 2,636곳 큐레이션 아카이브" />
 <style>
   :root {
@@ -86,13 +86,34 @@
     color: var(--muted);
     margin-top: 4px;
   }
-  h1 {
+  h1.brand {
     margin: 0;
-    font-family: Jua, Pretendard, sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 25px;
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
   }
+  .brand-mark {
+    flex: 0 0 auto;
+    display: block;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--line);
+  }
+  .brand-mark img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .brand-name { display: block; font-weight: 800; }
   .sub {
     font-size: 13px;
     color: var(--muted);
@@ -590,39 +611,29 @@
     color: #fff;
     border-color: var(--ink);
   }
-  /* ── 🧭 인페이지 추천 동선 (코스 빌더) ── */
-  .course-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    background: var(--bg);
-    flex-direction: column;
-    height: 100%;
-    height: 100dvh;
+  .vt-n { font-size: 11.5px; font-weight: 700; opacity: .6; }
+  .vt-btn.active .vt-n { opacity: .85; }
+  @media (max-width: 430px) {
+    .vt-btn { font-size: 12.5px; padding: 8px 6px; line-height: 1.25; }
+    .vt-n { display: none; }
   }
-  .course-overlay.open { display: flex; }
-  .course-hdr {
-    flex: 0 0 auto;
+  /* ── 🧭 추천 동선 (목록·지도와 같은 페이지의 3번째 보기) ── */
+  #courseSection { display: none; }
+  #courseSection.on { display: block; }
+  body.course-mode .search-row,
+  body.course-mode .pick-card,
+  body.course-mode .meta-bar,
+  body.course-mode .hdr-btns,
+  body.course-mode #mapBar,
+  body.course-mode #mapView,
+  body.course-mode #mapSelected,
+  body.course-mode #grid,
+  body.course-mode #moreBtn { display: none !important; }
+  .course-head {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
-    border-bottom: 1px solid var(--line);
-    background: var(--bg);
-  }
-  .ch-back {
-    flex: 0 0 auto;
-    border: 1px solid var(--line);
-    background: var(--card);
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    padding: 7px 11px;
-    border-radius: 10px;
-    cursor: pointer;
-    white-space: nowrap;
+    margin: 2px 0 12px;
   }
   .ch-title {
     flex: 1 1 auto;
@@ -655,16 +666,7 @@
     cursor: pointer;
     white-space: nowrap;
   }
-  .course-body {
-    flex: 1 1 auto;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    padding: 12px 14px 24px;
-    width: 100%;
-    max-width: 960px;
-    margin: 0 auto;
-  }
+  .course-body { padding: 0 0 6px; width: 100%; max-width: 960px; margin: 0 auto; }
   .course-sec { margin-bottom: 14px; }
   .cs-label {
     font-size: 12px;
@@ -672,13 +674,13 @@
     color: var(--muted);
     margin: 2px 0 6px;
   }
-  .course-overlay .chip .cnum {
+  #courseSection .chip .cnum {
     font-size: 10.5px;
     font-weight: 600;
     opacity: .55;
     margin-left: 4px;
   }
-  .course-overlay .chip.active .cnum { opacity: .85; }
+  #courseSection .chip.active .cnum { opacity: .85; }
   .course-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .ct-btn {
     flex: 1 1 auto;
@@ -867,13 +869,18 @@
     font-weight: 700;
   }
   .course-foot {
-    flex: 0 0 auto;
+    position: sticky;
+    bottom: 10px;
+    z-index: 5;
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
     background: var(--card);
+    box-shadow: 0 6px 18px rgba(0,0,0,.10);
+    margin-top: 12px;
   }
   .cf-info { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800; }
   .cf-info small { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: var(--muted); }
@@ -917,7 +924,7 @@
       align-items: start;
     }
     .course-pick { grid-column: 1; }
-    .course-route { grid-column: 2; grid-row: 1; position: sticky; top: 0; }
+    .course-route { grid-column: 2; grid-row: 1; position: sticky; top: 8px; }
     #courseMap { height: 300px; }
   }
 </style>
@@ -930,7 +937,7 @@
     </div>
     <div class="hdr-row">
       <div>
-        <h1>🚶 맛벌이 로드 (matbury)</h1>
+        <h1 class="brand"><span class="brand-mark"><img src="matbury_logo_mark.png" alt="matbury 로고" width="34" height="34" /></span><span class="brand-name">맛벌이 로드</span></h1>
         <div class="sub">맛집 1,979 · 라이프·스팟 170 · 여행 487 · 총 2,636곳 아카이브</div>
         <div class="sub2">가본 곳 <span id="visitedCount">0</span>곳 · 회식·미팅 <span id="meetingCount">0</span>곳 · 가격대 Google Maps 기준</div>
       </div>
@@ -944,7 +951,7 @@
   <div class="view-toggle">
       <button class="vt-btn active" id="vtList" type="button" onclick="setView('list')">📋 목록 보기</button>
       <button class="vt-btn" id="vtMap" type="button" onclick="setView('map')">🗺️ 지도 보기</button>
-      <button class="vt-btn" id="vtCourse" type="button" onclick="openCourse()">🧭 추천 동선</button>
+      <button class="vt-btn" id="vtCourse" type="button" onclick="setView('course')">🧭 추천 동선</button>
     </div>
   <div class="search-row">
     <input id="q" type="search" placeholder="맛집·블루리본·전현무계획·여행·계곡·숙소·라이프스팟 검색…" />
@@ -974,43 +981,44 @@
   </div>
   <div id="mapView"></div>
   <div class="map-selected" id="mapSelected"></div>
+
+  <section class="course-section" id="courseSection" aria-label="추천 동선 만들기">
+    <div class="course-head">
+      <div class="ch-title">🧭 추천 동선 만들기<small>이 지역 식당·카페·가볼만한 곳을 골라 코스로 · 목록·지도와 같은 화면에서</small></div>
+      <button class="ch-copy" type="button" onclick="copyCourse()">📋 코스 복사</button>
+    </div>
+    <div class="course-body">
+      <div class="course-pick">
+        <div class="course-sec">
+          <div class="cs-label">📍 지역</div>
+          <div class="strip" id="courseSidoStrip"></div>
+          <div class="strip" id="courseGuStrip" style="display:none;"></div>
+        </div>
+        <div class="course-sec">
+          <div class="cs-label">🧩 담을 곳 고르기</div>
+          <div class="course-tabs" id="courseTabs"></div>
+          <input id="courseQ" type="search" placeholder="이 지역에서 이름·동·업종으로 찾기 (예: 잠실, 오마카세)" />
+          <button class="course-auto" type="button" onclick="autoCourse()">🎲 자동 추천 (식사→카페→스팟)</button>
+          <div class="course-list" id="courseList"></div>
+          <button class="more-btn" id="courseMore" type="button" style="display:none;">더 보기</button>
+        </div>
+      </div>
+      <div class="course-route" id="courseRoute">
+        <div class="cs-label">🧭 선택한 동선 <span id="courseRouteCount"></span></div>
+        <div id="courseMap"></div>
+        <div id="courseStops"></div>
+      </div>
+    </div>
+    <div class="course-foot">
+      <div class="cf-info" id="courseFootInfo">담은 곳 0곳<br><small>목록에서 + 담기로 골라 보세요</small></div>
+      <button class="cf-btn" type="button" onclick="scrollToCourseRoute()">동선 보기</button>
+    </div>
+  </section>
+
   <div class="grid" id="grid"></div>
   <button class="more-btn" id="moreBtn" type="button" style="display:none;">더 보기</button>
 </div>
 
-<div class="course-overlay" id="courseOverlay" role="dialog" aria-modal="true" aria-label="추천 동선 만들기">
-  <div class="course-hdr">
-    <button class="ch-back" type="button" onclick="closeCourse()">← 뒤로</button>
-    <div class="ch-title">🧭 추천 동선 만들기<small>이 지역 식당·카페·가볼만한 곳을 직접 골라 코스로</small></div>
-    <button class="ch-copy" type="button" onclick="copyCourse()">📋 코스 복사</button>
-  </div>
-  <div class="course-body">
-    <div class="course-pick">
-      <div class="course-sec">
-        <div class="cs-label">📍 지역</div>
-        <div class="strip" id="courseSidoStrip"></div>
-        <div class="strip" id="courseGuStrip" style="display:none;"></div>
-      </div>
-      <div class="course-sec">
-        <div class="cs-label">🧩 담을 곳 고르기</div>
-        <div class="course-tabs" id="courseTabs"></div>
-        <input id="courseQ" type="search" placeholder="이 지역에서 이름·동·업종으로 찾기 (예: 잠실, 오마카세)" />
-        <button class="course-auto" type="button" onclick="autoCourse()">🎲 자동 추천 (식사→카페→스팟)</button>
-        <div class="course-list" id="courseList"></div>
-        <button class="more-btn" id="courseMore" type="button" style="display:none;">더 보기</button>
-      </div>
-    </div>
-    <div class="course-route" id="courseRoute">
-      <div class="cs-label">🧭 선택한 동선 <span id="courseRouteCount"></span></div>
-      <div id="courseMap"></div>
-      <div id="courseStops"></div>
-    </div>
-  </div>
-  <div class="course-foot">
-    <div class="cf-info" id="courseFootInfo">담은 곳 0곳<br><small>목록에서 + 담기로 골라 보세요</small></div>
-    <button class="cf-btn" type="button" onclick="scrollToCourseRoute()">동선 보기</button>
-  </div>
-</div>
 <div class="course-toast" id="courseToast"></div>
 
 <div class="modal-bg" id="mapModal">
@@ -1500,6 +1508,9 @@ function setView(mode) {
   viewMode = mode;
   document.getElementById('vtList').classList.toggle('active', mode === 'list');
   document.getElementById('vtMap').classList.toggle('active', mode === 'map');
+  document.getElementById('vtCourse').classList.toggle('active', mode === 'course');
+  document.body.classList.toggle('course-mode', mode === 'course');
+  document.getElementById('courseSection').classList.toggle('on', mode === 'course');
   const grid = document.getElementById('grid');
   const mapView = document.getElementById('mapView');
   const mapBar = document.getElementById('mapBar');
@@ -1511,6 +1522,13 @@ function setView(mode) {
   } else {
     renderMap();
     if (state.myLat === null) locateOnMap(true);
+  }
+  if (mode === 'course') {
+    syncCourseRegionFromMain();
+    courseState.listLimit = 40;
+    renderCourseAll();
+    setTimeout(() => { if (courseMap) courseMap.invalidateSize(); }, 140);
+    return;
   }
   window.__skipMapRender = true; render(); window.__skipMapRender = false;
 }
@@ -1686,7 +1704,7 @@ document.getElementById('pickBtn').addEventListener('click', () => {
 (function initMapLabel() {
   let c = 0;
   for (let i = 0; i < ITEMS.length; i++) if (hasXY(ITEMS[i])) c++;
-  document.getElementById('vtMap').textContent = `🗺️ 지도 보기 (${c.toLocaleString()}곳)`;
+  document.getElementById('vtMap').innerHTML = `🗺️ 지도 보기 <span class="vt-n">${c.toLocaleString()}곳</span>`;
 })();
 
 updateVisitedCount();
@@ -1908,33 +1926,13 @@ function syncCourseRegionFromMain() {
   return true;
 }
 
-function openCourse() {
-  const ov = document.getElementById('courseOverlay');
-  if (!ov) return;
-  syncCourseRegionFromMain();
-  ov.classList.add('open');
-  ov.setAttribute('aria-hidden', 'false');
-  document.documentElement.style.overflow = 'hidden';
-  document.body.style.overflow = 'hidden';
-  courseState.listLimit = 40;
-  renderCourseAll();
-  const body = ov.querySelector('.course-body');
-  if (body) body.scrollTop = 0;
-  setTimeout(() => { if (courseMap) courseMap.invalidateSize(); }, 160);
-}
+function openCourse() { setView('course'); }
 
-function closeCourse() {
-  const ov = document.getElementById('courseOverlay');
-  if (!ov) return;
-  ov.classList.remove('open');
-  ov.setAttribute('aria-hidden', 'true');
-  document.documentElement.style.overflow = '';
-  document.body.style.overflow = '';
-}
+function closeCourse() { setView('list'); }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && document.getElementById('courseOverlay').classList.contains('open')) {
-    closeCourse();
+  if (e.key === 'Escape' && viewMode === 'course') {
+    setView('list');
   }
 });
 

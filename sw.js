@@ -1,4 +1,4 @@
-const CACHE_NAME = 'matbury-1026-v18';
+const CACHE_NAME = 'matbury-1026-v19';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const ASSETS = [
   './course.html',
   './data.js',
   './manifest.json',
+  './matbury_logo.png',
+  './matbury_logo_mark.png',
   './icon-192.png',
   './icon-512.png'
 ];
