@@ -177,6 +177,7 @@
     color: var(--bg);
     border-color: var(--ink);
   }
+  .chip.zero { opacity: .42; }
   .chip.accent.active {
     background: var(--accent);
     color: #fff;
@@ -844,10 +845,16 @@ function matchCat(it, k, cat) {
   return true;
 }
 
+const _hayCache = new Map();
 function haystack(it) {
-  return (it.name + ' ' + (it.cat || '') + ' ' + (it.addr || '') + ' ' + (it.cg || '') + ' ' +
-    (it.tags || []).join(' ') + ' ' + (it.venue || '') + ' ' + (it.desc || '') + ' ' +
-    (it.entry || '') + ' ' + (it.period || '') + ' ' + (it.area || '')).toLowerCase();
+  let v = _hayCache.get(it.n);
+  if (v === undefined) {
+    v = (it.name + ' ' + (it.cat || '') + ' ' + (it.addr || '') + ' ' + (it.cg || '') + ' ' +
+      (it.tags || []).join(' ') + ' ' + (it.venue || '') + ' ' + (it.desc || '') + ' ' +
+      (it.entry || '') + ' ' + (it.period || '') + ' ' + (it.area || '')).toLowerCase();
+    _hayCache.set(it.n, v);
+  }
+  return v;
 }
 
 function getFiltered() {
@@ -981,31 +988,43 @@ function placeCardHTML(it) {
   `;
 }
 
-function kindCount(k) {
-  let c = 0;
+// 칩 카운트의 기반 목록: 삭제된 항목 제외 + 현재 검색어(state.q) 반영
+function stripBaseItems() {
+  const q = state.q.trim().toLowerCase();
+  const base = [];
   for (let i = 0; i < ITEMS.length; i++) {
-    if (isDeleted(ITEMS[i].n)) continue;
-    if (matchKind(ITEMS[i], k)) c++;
+    const it = ITEMS[i];
+    if (isDeleted(it.n)) continue;
+    if (q && !haystack(it).includes(q)) continue;
+    base.push(it);
+  }
+  return base;
+}
+
+function zeroCls(n, isActive) { return (n === 0 && !isActive) ? ' zero' : ''; }
+
+function kindCount(base, k) {
+  let c = 0;
+  for (let i = 0; i < base.length; i++) {
+    if (matchKind(base[i], k)) c++;
   }
   return c;
 }
 
-function regionCount(r) {
+function regionCount(base, r) {
   let c = 0;
-  for (let i = 0; i < ITEMS.length; i++) {
-    const it = ITEMS[i];
-    if (isDeleted(it.n)) continue;
+  for (let i = 0; i < base.length; i++) {
+    const it = base[i];
     if (!matchKind(it, state.kind)) continue;
     if (matchRegion(it, r)) c++;
   }
   return c;
 }
 
-function catCount(cat) {
+function catCount(base, cat) {
   let c = 0;
-  for (let i = 0; i < ITEMS.length; i++) {
-    const it = ITEMS[i];
-    if (isDeleted(it.n)) continue;
+  for (let i = 0; i < base.length; i++) {
+    const it = base[i];
     if (!matchKind(it, state.kind)) continue;
     if (!matchRegion(it, state.region)) continue;
     if (matchCat(it, state.kind, cat)) c++;
@@ -1014,14 +1033,16 @@ function catCount(cat) {
 }
 
 function renderStrips() {
+  const base = stripBaseItems();
+
   document.getElementById('kindStrip').innerHTML = KINDS.map(([k, label]) => {
-    const c = kindCount(k);
-    return `<button class="chip kind ${state.kind === k ? 'active' : ''}" type="button" onclick="setKind('${k}')">${label}<span class="cnum">${c.toLocaleString()}</span></button>`;
+    const c = kindCount(base, k);
+    return `<button class="chip kind ${state.kind === k ? 'active' : ''}${zeroCls(c, state.kind === k)}" type="button" onclick="setKind('${k}')">${label}<span class="cnum">${c.toLocaleString()}</span></button>`;
   }).join('');
 
   document.getElementById('regionStrip').innerHTML = REGIONS.map(([k, label]) => {
-    const c = regionCount(k);
-    return `<button class="chip accent ${state.region === k ? 'active' : ''}" type="button" onclick="setRegion('${k}')">${label}<span class="cnum">${c.toLocaleString()}</span></button>`;
+    const c = regionCount(base, k);
+    return `<button class="chip accent ${state.region === k ? 'active' : ''}${zeroCls(c, state.region === k)}" type="button" onclick="setRegion('${k}')">${label}<span class="cnum">${c.toLocaleString()}</span></button>`;
   }).join('');
 
   const catStrip = document.getElementById('catStrip');
@@ -1032,8 +1053,8 @@ function renderStrips() {
     catStrip.style.display = 'flex';
     const list = state.kind === 'food' ? FOOD_CATS : (state.kind === 'travel' ? TRAVEL_CATS : PLACE_CATS);
     catStrip.innerHTML = list.map(([k, label]) => {
-      const c = catCount(k);
-      return `<button class="chip ${state.cat === k ? 'active' : ''}" type="button" onclick="setCat('${k}')">${label}<span class="cnum">${c.toLocaleString()}</span></button>`;
+      const c = catCount(base, k);
+      return `<button class="chip ${state.cat === k ? 'active' : ''}${zeroCls(c, state.cat === k)}" type="button" onclick="setCat('${k}')">${label}<span class="cnum">${c.toLocaleString()}</span></button>`;
     }).join('');
   }
 }
@@ -1254,6 +1275,13 @@ document.getElementById('nearBtn').addEventListener('click', () => {
 document.getElementById('q').addEventListener('input', e => {
   state.q = e.target.value;
   state.limit = 60;
+  renderStrips();
+  render();
+});
+document.getElementById('q').addEventListener('search', e => {
+  state.q = e.target.value;
+  state.limit = 60;
+  renderStrips();
   render();
 });
 
