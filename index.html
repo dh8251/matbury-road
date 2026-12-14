@@ -1199,9 +1199,13 @@ function render() {
   if (viewMode === 'map' && !window.__skipMapRender) { renderMap(); }
   const list = getFiltered();
   const shown = list.slice(0, state.limit);
-  let foodCnt = 0;
-  for (let i = 0; i < list.length; i++) if (!isPlace(list[i])) foodCnt++;
-  const placeCnt = list.length - foodCnt;
+  let foodCnt = 0, placeCnt = 0, travelCnt = 0;
+  for (let i = 0; i < list.length; i++) {
+    const it = list[i];
+    if (isTravel(it)) travelCnt++;
+    else if (isPlace(it)) placeCnt++;
+    else foodCnt++;
+  }
   document.getElementById('countText').textContent = state.sortNear
     ? `내 근처 가까운 순 · ${list.length.toLocaleString()}곳`
     : `검색 결과 ${list.length.toLocaleString()}곳` +
