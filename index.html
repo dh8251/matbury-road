@@ -915,7 +915,7 @@ function cardHTML(it) {
       ${(ntcBadge || tagBadges || lbls || it.memo) ? `<div class="badges">${ntcBadge}${tagBadges}${lbls}${it.memo ? `<span class="badge-lbl">📝 ${esc(it.memo)}</span>` : ''}</div>` : ''}
       <div class="actions">
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          ${v ? `<span class="stamp-visited">🚩 맛벌이 클리어</span>` : ''}
+          ${v ? `<span class="stamp-visited">🐾 맛벌이 발도장</span>` : ''}
           ${isMeeting(it.n) ? `<span class="stamp-meeting">🤝 회식·미팅</span>` : ''}
         </div>
         <div class="act-right">
@@ -949,7 +949,7 @@ function placeCardHTML(it) {
       ${it.desc ? `<div class="pdesc">${esc(it.desc)}</div>` : ''}
       <div class="actions">
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          ${v ? `<span class="stamp-visited">🚩 맛벌이 클리어</span>` : ''}
+          ${v ? `<span class="stamp-visited">🐾 맛벌이 발도장</span>` : ''}
         </div>
         <div class="act-right">
           ${pinBtn}
