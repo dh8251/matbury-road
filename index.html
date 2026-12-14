@@ -422,6 +422,46 @@
     cursor: pointer;
   }
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<style>
+  #mapView {
+    display: none;
+    height: calc(100vh - 205px);
+    min-height: 420px;
+    max-width: 900px;
+    margin: 10px auto 20px;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  }
+  .view-toggle {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .vt-btn {
+    flex: 1;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .vt-btn.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -436,7 +476,11 @@
     </div>
   </header>
 
-  <div class="search-row">
+  <div class="view-toggle">
+      <button class="vt-btn active" id="vtList" type="button" onclick="setView('list')">📋 목록 보기</button>
+      <button class="vt-btn" id="vtMap" type="button" onclick="setView('map')">🗺️ 지도 보기 (1,022핀)</button>
+    </div>
+    <div class="search-row">
     <input id="q" type="search" placeholder="상호명, 동네(송파동·대치동), 메뉴 검색…" />
     <div class="strip" id="regionStrip"></div>
     <div class="strip" id="catStrip"></div>
@@ -692,7 +736,68 @@ function renderStrips() {
 function setRegion(k) { state.region = k; state.limit = 60; renderStrips(); render(); }
 function setCat(k) { state.cat = k; state.limit = 60; renderStrips(); render(); }
 
+
+let viewMode = 'list';
+let lMap = null;
+let lCluster = null;
+
+function setView(mode) {
+  viewMode = mode;
+  document.getElementById('vtList').classList.toggle('active', mode === 'list');
+  document.getElementById('vtMap').classList.toggle('active', mode === 'map');
+  document.getElementById('list').style.display = mode === 'list' ? 'grid' : 'none';
+  document.getElementById('pager').style.display = mode === 'list' ? 'flex' : 'none';
+  document.getElementById('mapView').style.display = mode === 'map' ? 'block' : 'none';
+  if (mode === 'map') renderMap();
+}
+
+function renderMap() {
+  const el = document.getElementById('mapView');
+  if (!lMap) {
+    const center = userPos ? [userPos.lat, userPos.lng] : [37.5145, 127.1066];
+    lMap = L.map('mapView').setView(center, userPos ? 13 : 11);
+    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '&copy; OpenStreetMap &copy; CARTO',
+      maxZoom: 19
+    }).addTo(lMap);
+    lCluster = L.markerClusterGroup({ chunkedLoading: true, maxClusterRadius: 45 });
+    lMap.addLayer(lCluster);
+  }
+  setTimeout(() => lMap.invalidateSize(), 50);
+  lCluster.clearLayers();
+  const filtered = getFiltered();
+  const markers = [];
+  for (let i = 0; i < filtered.length; i++) {
+    const it = filtered[i];
+    if (typeof it.lat !== 'number' || typeof it.lng !== 'number') continue;
+    const m = L.marker([it.lat, it.lng]);
+    const pr = it.pr ? `<div style="color:#8A5A00;font-weight:700;font-size:12px;margin-top:2px;">${esc(it.pr)}${it.rt ? ' · ★' + it.rt : ''}</div>` : (it.rt ? `<div style="color:#6F685F;font-size:12px;">★${it.rt}</div>` : '');
+    const navUrl = naverSearchUrl(it);
+    const kkoUrl = `https://map.kakao.com/link/map/${encodeURIComponent(it.name)},${it.lat.toFixed(6)},${it.lng.toFixed(6)}`;
+    m.bindPopup(`
+      <div style="min-width:180px;font-family:sans-serif;line-height:1.45;">
+        <div style="font-weight:800;font-size:14px;">${esc(it.name)}</div>
+        <div style="color:#666;font-size:12px;">${esc(it.cat || '')}</div>
+        ${pr}
+        <div style="color:#666;font-size:11.5px;margin-top:4px;">${esc(it.addr || '')}</div>
+        <div style="display:flex;gap:10px;margin-top:8px;font-size:12.5px;font-weight:700;">
+          <a href="${navUrl}" target="_blank" rel="noopener" style="color:#C84B31;text-decoration:none;">네이버지도 →</a>
+          <a href="${kkoUrl}" target="_blank" rel="noopener" style="color:#2F6E49;text-decoration:none;">카카오맵 →</a>
+        </div>
+      </div>
+    `);
+    markers.push(m);
+  }
+  lCluster.addLayers(markers);
+  if (userPos) {
+    lMap.setView([userPos.lat, userPos.lng], 13);
+  } else if (markers.length && markers.length < 300) {
+    lMap.fitBounds(lCluster.getBounds().pad(0.15));
+  }
+}
+
 function render() {
+  if (viewMode === 'map') { renderMap(); }
   const list = getFiltered();
   const shown = list.slice(0, state.limit);
   document.getElementById('countText').textContent = state.sortNear
