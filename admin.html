@@ -585,6 +585,19 @@ let regionSido = '';
 let regionGu = '';
 let listLimit = 100;
 const PAGE_SIZE = 100;
+const SIDO_FULL = {
+  '서울': '서울특별시', '부산': '부산광역시', '대구': '대구광역시', '인천': '인천광역시',
+  '광주': '광주광역시', '대전': '대전광역시', '울산': '울산광역시', '세종': '세종특별자치시',
+  '경기': '경기도', '강원': '강원특별자치도', '충북': '충청북도', '충남': '충청남도',
+  '전북': '전북특별자치도', '전남': '전라남도', '경북': '경상북도', '경남': '경상남도',
+  '제주': '제주특별자치도', '전남광주통합특별시': '전라남도',
+  '서울특별시': '서울특별시', '부산광역시': '부산광역시', '대구광역시': '대구광역시',
+  '인천광역시': '인천광역시', '광주광역시': '광주광역시', '대전광역시': '대전광역시',
+  '울산광역시': '울산광역시', '세종특별자치시': '세종특별자치시', '경기도': '경기도',
+  '강원특별자치도': '강원특별자치도', '충청북도': '충청북도', '충청남도': '충청남도',
+  '전북특별자치도': '전북특별자치도', '전라남도': '전라남도', '경상북도': '경상북도',
+  '경상남도': '경상남도', '제주특별자치도': '제주특별자치도'
+};
 
 function isVisited(no) {
   const saved = localStorage.getItem('visited_' + no);
@@ -709,14 +722,13 @@ function esc(s) {
 }
 
 function sidoName(it) {
-  const s = it.sido || '';
-  if (s === '서울') return '서울특별시';
-  if (!s && it.addr) {
-    if (it.addr.startsWith('서울')) return '서울특별시';
-    if (it.addr.startsWith('경기')) return '경기도';
-    if (it.addr.startsWith('전남') || it.addr.startsWith('전라남도')) return '전남광주통합특별시';
+  const s = (it.sido || '').trim();
+  if (s) return SIDO_FULL[s] || s;
+  const a = it.addr || '';
+  for (const k in SIDO_FULL) {
+    if (a.startsWith(k)) return SIDO_FULL[k];
   }
-  return s;
+  return '';
 }
 
 function aliveItems() {
@@ -739,13 +751,18 @@ function buildRegionSelects() {
 
   const guCount = new Map();
   base.forEach(it => {
-    if (regionSido && sidoName(it) !== regionSido) return;
+    if (!regionSido || sidoName(it) !== regionSido) return;
     const g = it.gu || '';
     if (!g) return;
     guCount.set(g, (guCount.get(g) || 0) + 1);
   });
   const gus = [...guCount.entries()].sort((a, b) => b[1] - a[1]);
-  guSel.innerHTML = `<option value="">구·시 전체</option>` +
+  if (!regionSido) {
+    guSel.innerHTML = `<option value="">구·시는 시·도 선택 후</option>`;
+    guSel.disabled = true;
+    return;
+  }
+  guSel.innerHTML = `<option value="">구·시 전체 (${gus.reduce((s, x) => s + x[1], 0).toLocaleString()})</option>` +
     gus.map(([g, n]) => `<option value="${esc(g)}"${regionGu === g ? ' selected' : ''}>${esc(g)} (${n.toLocaleString()})</option>`).join('');
   guSel.disabled = !gus.length;
 }
