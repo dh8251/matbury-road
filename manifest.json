@@ -1,7 +1,7 @@
 {
-  "name": "내 맛집 도감 1025",
-  "short_name": "맛집도감",
-  "description": "저장된 맛집 1,025곳 · 내 근처 가까운 순 · 가봤어요 · 회식·미팅 체크",
+  "name": "맛벌이 로드 (matbury)",
+  "short_name": "맛벌이로드",
+  "description": "맛벌이 로드 — 맛집 1,025곳 · 가볼만한 곳 170곳 (총 1,195곳) · 내 근처 가까운 순 · 가봤어요 · 회식·미팅 체크",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#FAF7F2",
