@@ -296,8 +296,8 @@ function copyChanges() {
     return (s === '1' && !it.vd) || (s === '0' && it.vd);
   });
   if (vChanged.length) {
-    lines.push(`\n[발도장 변경 (${vChanged.length}곳)]`);
-    vChanged.forEach(it => lines.push(`- [${it.n}] ${it.name}: ${isVisited(it.n) ? '발도장 체크' : '해제'}`));
+    lines.push(`\n[클리어 변경 (${vChanged.length}곳)]`);
+    vChanged.forEach(it => lines.push(`- [${it.n}] ${it.name}: ${isVisited(it.n) ? '클리어 체크' : '해제'}`));
   }
   const mChanged = ITEMS.filter(it => {
     const s = localStorage.getItem('meeting_' + it.n);
@@ -339,7 +339,7 @@ function renderTabs() {
   const allCnt = ITEMS.length - delCnt;
   const list = [
     ['notice', `⚠️ 폐업·주의 (${ntcCnt})`],
-    ['visited', `🐾 발도장 (${visCnt})`],
+    ['visited', `🐾 클리어 (${visCnt})`],
     ['meeting', `🤝 회식·미팅 (${meetCnt})`],
     ['deleted', `🗑️ 삭제됨 (${delCnt})`],
     ['all', `📋 전체 (${allCnt})`]
@@ -396,7 +396,7 @@ function render() {
         <div class="actions">
           <div class="btn-group">
             <button class="btn-toggle ${v ? 'on-visit' : ''}" type="button" onclick="toggleVisited(${it.n})">
-              ${v ? '🐾 맛벌이 발도장' : '발도장'}
+              ${v ? '🐾 맛벌이 클리어' : '클리어'}
             </button>
             ${it.k !== 'p' ? `
               <button class="btn-toggle ${m ? 'on-meet' : ''}" type="button" onclick="toggleMeeting(${it.n})">
