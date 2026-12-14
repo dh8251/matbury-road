@@ -1889,6 +1889,25 @@ function courseMatchQ(it) {
   return haystack(it).includes(q);
 }
 
+function courseInRegionStrict(it) {
+  if (courseState.sido === 'all') return true;
+  // 검색창에 검색어가 들어있고 그 검색어가 다른 지역(예: '부산', '제주', '강릉')을 가리키면 해당 검색어 매칭 시 지역 제한을 넘어 조회
+  const q = courseState.q.trim().toLowerCase();
+  if (q && q.length >= 2 && (haystack(it).includes(q) || (it.sido || '').toLowerCase().includes(q))) {
+    const isTargetSido = (it.sido || '').toLowerCase().includes(q) || (it.addr || '').toLowerCase().includes(q);
+    if (isTargetSido) return true;
+  }
+  const key = courseSidoKey(it);
+  const group = COURSE_SIDO_GROUPS[courseState.sido] || [];
+  if (group.indexOf(key) < 0) return false;
+  if (courseState.sido === '서울' && courseState.gu !== 'all') {
+    const gu = it.gu || '';
+    if (courseState.gu === '기타') return !!gu && COURSE_SEOUL_GU.indexOf(gu) < 0;
+    return gu === courseState.gu;
+  }
+  return true;
+}
+
 function courseBaseOK(it) {
   if (isHidden(it.n)) return false;
   if (!hasXY(it)) return false;
@@ -1958,6 +1977,7 @@ function syncCourseRegionFromMain() {
     '전남광주': ['전라광주', 'all'],
     '충청대전': ['충청대전', 'all'],
     '부산영남': ['부산경남', 'all'],
+    '부산·영남': ['부산경남', 'all'],
     '인천광역시': ['인천', 'all']
   };
   const m = map[state.region];
