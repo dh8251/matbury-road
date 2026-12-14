@@ -17,6 +17,8 @@
     --danger-soft: #fee2e2;
     --ok: #15803d;
     --ok-soft: #dcfce7;
+    --hosp: #0369a1;
+    --hosp-soft: #e0f2fe;
   }
   * { box-sizing: border-box; }
   body {
@@ -26,7 +28,7 @@
     color: var(--ink);
     line-height: 1.45;
   }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 64px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 16px 14px 64px; }
   header {
     display: flex;
     flex-wrap: wrap;
@@ -53,7 +55,7 @@
     padding: 12px 14px;
     font-size: 13px;
     color: #78350f;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -67,6 +69,60 @@
     padding: 8px 13px;
     border-radius: 10px;
     font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .add-panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 13px 14px;
+    margin-bottom: 14px;
+  }
+  .add-panel summary {
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .add-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  @media (min-width: 680px) {
+    .add-grid { grid-template-columns: 140px 1fr 1fr; }
+  }
+  .add-grid select, .add-grid input {
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-size: 13px;
+    background: var(--bg);
+  }
+  .add-row2 {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .add-row2 input {
+    flex: 1;
+    min-width: 180px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-size: 13px;
+    background: var(--bg);
+  }
+  .add-btn {
+    border: 0;
+    background: var(--ok);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 9px;
+    font-size: 13px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -140,6 +196,7 @@
     color: #374151;
     white-space: nowrap;
   }
+  .badge.hosp { background: var(--hosp-soft); color: var(--hosp); }
   .warn {
     display: inline-block;
     font-size: 11.5px;
@@ -225,18 +282,40 @@
   <header>
     <div>
       <h1>⚙️ 맛벌이 로드 · 관리자</h1>
-      <div class="sub">다녀옴 · 회식·미팅 · 폐업 삭제를 한 곳에서 관리해요</div>
+      <div class="sub">클리어 · 회식·미팅 · 폐업 삭제 · 병원 · 새 장소 추가를 한 곳에서 관리해요</div>
     </div>
-    <a class="back-btn" href="index.html">← 아카이브로 돌아가기</a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a class="back-btn" style="background:#15803d;" href="golf.html">⛳ 골프 &amp; 주변 맛집</a>
+      <a class="back-btn" href="index.html">← 아카이브로 돌아가기</a>
+    </div>
   </header>
 
   <div class="notice-box">
     <div>
-      <b>관리자 안내:</b> 여기서 체크/삭제한 내용은 이 기기에 <b>즉시 반영</b>됩니다.<br>
-      웹 원본에도 영구 반영하려면 변경 내역을 복사해 리오에게 보내주세요!
+      <b>관리자 안내:</b> 여기서 체크/추가/삭제한 내용은 이 기기에 <b>즉시 반영</b>됩니다.<br>
+      웹 원본에도 영구 반영하려면 아래 <b>변경 내역 복사</b> 버튼을 눌러 리오에게 보내주세요!
     </div>
     <button class="copy-btn" id="copyBtn" type="button" onclick="copyChanges()">📋 변경 내역 복사</button>
   </div>
+
+  <details class="add-panel">
+    <summary>➕ 새 장소 / 네이버지도 링크 추가하기 (맛집 · 라이프·스팟 · 여행 · 골프 · 병원)</summary>
+    <div class="add-grid">
+      <select id="addKind">
+        <option value="f">🍽️ 맛집</option>
+        <option value="p">🏷️ 라이프·스팟</option>
+        <option value="t">✈️ 여행</option>
+        <option value="g">⛳ 골프</option>
+        <option value="h">🏥 병원</option>
+      </select>
+      <input id="addName" type="text" placeholder="장소명 (예: 서울아산병원, 성수 OO식당)" />
+      <input id="addLink" type="text" placeholder="네이버지도 링크 또는 주소 (선택)" />
+    </div>
+    <div class="add-row2">
+      <input id="addMemo" type="text" placeholder="카테고리 / 메모 (예: 이비인후과, 주차 가능, 추천 메뉴)" />
+      <button class="add-btn" type="button" onclick="addCustomItem()">추가하기</button>
+    </div>
+  </details>
 
   <div class="tabs" id="tabs"></div>
   <input id="q" type="search" placeholder="장소명, 주소, 카테고리 검색…" />
@@ -244,9 +323,12 @@
 </div>
 
 <script src="data.js"></script>
+<script src="hospital_data.js"></script>
 <script>
 const DEL_KEY = 'matbury_deleted_v1';
+const CUSTOM_KEY = 'matbury_custom_items_v1';
 let deletedSet = new Set(JSON.parse(localStorage.getItem(DEL_KEY) || '[]'));
+let customItems = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
 let tab = 'notice';
 let q = '';
 
@@ -282,10 +364,51 @@ function toggleDelete(n) {
   render();
 }
 
+function addCustomItem() {
+  const k = document.getElementById('addKind').value;
+  const name = (document.getElementById('addName').value || '').trim();
+  const linkOrAddr = (document.getElementById('addLink').value || '').trim();
+  const memo = (document.getElementById('addMemo').value || '').trim();
+  if (!name && !linkOrAddr) {
+    alert('장소명이나 네이버지도 링크를 입력해 주세요.');
+    return;
+  }
+  const isUrl = /^https?:\/\//i.test(linkOrAddr);
+  customItems.unshift({
+    id: 'c_' + Date.now(),
+    k,
+    name: name || linkOrAddr,
+    url: isUrl ? linkOrAddr : '',
+    addr: isUrl ? '' : linkOrAddr,
+    memo,
+    date: new Date().toISOString().slice(0, 10)
+  });
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customItems));
+  document.getElementById('addName').value = '';
+  document.getElementById('addLink').value = '';
+  document.getElementById('addMemo').value = '';
+  if (k === 'h') tab = 'hospital';
+  else tab = 'custom';
+  render();
+}
+
+function delCustom(id) {
+  customItems = customItems.filter(x => x.id !== id);
+  localStorage.setItem(CUSTOM_KEY, JSON.stringify(customItems));
+  render();
+}
+
 function copyChanges() {
   const lines = [];
+  if (customItems.length) {
+    lines.push(`[새로 추가할 장소/링크 (${customItems.length}건)]`);
+    const kLbl = { f: '맛집', p: '라이프·스팟', t: '여행', g: '골프', h: '병원' };
+    customItems.forEach(c => {
+      lines.push(`- [${kLbl[c.k] || c.k}] ${c.name}${c.url ? ' | ' + c.url : ''}${c.addr ? ' | ' + c.addr : ''}${c.memo ? ' | 메모: ' + c.memo : ''}`);
+    });
+  }
   if (deletedSet.size) {
-    lines.push(`[삭제 (${deletedSet.size}곳)]`);
+    lines.push(`\n[삭제 (${deletedSet.size}곳)]`);
     [...deletedSet].forEach(n => {
       const it = ITEM_MAP[n];
       lines.push(it ? `- [${n}] ${it.name}` : `- [${n}]`);
@@ -328,17 +451,21 @@ function naverUrl(it) {
 }
 
 function esc(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 function renderTabs() {
   const ntcCnt = ITEMS.filter(it => it.ntc && !deletedSet.has(it.n)).length;
   const visCnt = ITEMS.filter(it => isVisited(it.n) && !deletedSet.has(it.n)).length;
   const meetCnt = ITEMS.filter(it => isMeeting(it.n) && !deletedSet.has(it.n)).length;
+  const hospCnt = (typeof HOSPITAL_ITEMS !== 'undefined' ? HOSPITAL_ITEMS.length : 0) + customItems.filter(c => c.k === 'h').length;
+  const custCnt = customItems.length;
   const delCnt = deletedSet.size;
   const allCnt = ITEMS.length - delCnt;
   const list = [
     ['notice', `⚠️ 폐업·주의 (${ntcCnt})`],
+    ['hospital', `🏥 병원 (${hospCnt})`],
+    ['custom', `➕ 추가 대기 (${custCnt})`],
     ['visited', `🐾 클리어 (${visCnt})`],
     ['meeting', `🤝 회식·미팅 (${meetCnt})`],
     ['deleted', `🗑️ 삭제됨 (${delCnt})`],
@@ -357,6 +484,55 @@ function setTab(k) {
 function render() {
   renderTabs();
   const ql = q.trim().toLowerCase();
+  const grid = document.getElementById('grid');
+
+  if (tab === 'hospital') {
+    const base = (typeof HOSPITAL_ITEMS !== 'undefined' ? HOSPITAL_ITEMS : []).map(h => ({ ...h, isCustom: false }));
+    const added = customItems.filter(c => c.k === 'h').map(c => ({ ...c, cat: c.memo || '병원', isCustom: true }));
+    const hList = added.concat(base).filter(it => !ql || (it.name + ' ' + (it.addr || '') + ' ' + (it.cat || '')).toLowerCase().includes(ql));
+    if (!hList.length) {
+      grid.innerHTML = `<div class="empty">등록된 병원이 없어요. 위 '➕ 새 장소 추가하기'에서 바로 추가할 수 있어요!</div>`;
+      return;
+    }
+    grid.innerHTML = hList.map(h => `
+      <div class="card">
+        <div class="top">
+          <div class="name">${esc(h.name)}</div>
+          <span class="badge hosp">🏥 ${esc(h.cat || '병원')}</span>
+        </div>
+        <div class="addr">${esc(h.addr || h.memo || '')}</div>
+        <div class="actions">
+          <a class="link" href="${esc(naverUrl(h))}" target="_blank" rel="noopener">📍 네이버지도 →</a>
+          ${h.isCustom ? `<button class="btn-del" type="button" onclick="delCustom('${esc(h.id)}')">삭제</button>` : ''}
+        </div>
+      </div>
+    `).join('');
+    return;
+  }
+
+  if (tab === 'custom') {
+    const cList = customItems.filter(it => !ql || (it.name + ' ' + (it.addr || '') + ' ' + (it.memo || '')).toLowerCase().includes(ql));
+    if (!cList.length) {
+      grid.innerHTML = `<div class="empty">추가 대기 중인 항목이 없어요. 위 '➕ 새 장소 추가하기'를 이용해 보세요!</div>`;
+      return;
+    }
+    const kLbl = { f: '🍽️ 맛집', p: '🏷️ 라이프·스팟', t: '✈️ 여행', g: '⛳ 골프', h: '🏥 병원' };
+    grid.innerHTML = cList.map(c => `
+      <div class="card">
+        <div class="top">
+          <div class="name">${esc(c.name)}</div>
+          <span class="badge">${kLbl[c.k] || c.k}</span>
+        </div>
+        <div class="addr">${esc(c.addr || '')}${c.memo ? ' · ' + esc(c.memo) : ''}</div>
+        <div class="actions">
+          <a class="link" href="${esc(naverUrl(c))}" target="_blank" rel="noopener">지도/링크 열기 →</a>
+          <button class="btn-del" type="button" onclick="delCustom('${esc(c.id)}')">삭제</button>
+        </div>
+      </div>
+    `).join('');
+    return;
+  }
+
   let list = ITEMS.filter(it => {
     const isDel = deletedSet.has(it.n);
     if (tab === 'notice' && (!it.ntc || isDel)) return false;
@@ -374,7 +550,6 @@ function render() {
 
   if (!ql && list.length > 100) list = list.slice(0, 100);
 
-  const grid = document.getElementById('grid');
   if (!list.length) {
     grid.innerHTML = `<div class="empty">표시할 항목이 없어요.</div>`;
     return;
@@ -384,7 +559,7 @@ function render() {
     const isDel = deletedSet.has(it.n);
     const v = isVisited(it.n);
     const m = isMeeting(it.n);
-    const kindLabel = it.k === 'p' ? `🎡 ${it.pt || '스팟'}` : `🍽️ ${it.cat || '맛집'}`;
+    const kindLabel = it.k === 'p' ? `🏷️ ${it.pt || '스팟'}` : (it.k === 't' ? `✈️ ${it.pt || '여행'}` : `🍽️ ${it.cat || '맛집'}`);
     return `
       <div class="card ${isDel ? 'deleted' : ''}">
         <div class="top">
@@ -398,7 +573,7 @@ function render() {
             <button class="btn-toggle ${v ? 'on-visit' : ''}" type="button" onclick="toggleVisited(${it.n})">
               ${v ? '🐾 맛벌이 클리어' : '클리어'}
             </button>
-            ${it.k !== 'p' ? `
+            ${it.k !== 'p' && it.k !== 't' ? `
               <button class="btn-toggle ${m ? 'on-meet' : ''}" type="button" onclick="toggleMeeting(${it.n})">
                 ${m ? '✓ 회식·미팅' : '🤝 회식·미팅'}
               </button>

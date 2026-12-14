@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>⛳ 맛벌이 골프 &amp; 주변 맛집 (전용)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --ink: #1f2421;
+    --muted: #6b7280;
+    --line: #e5e2da;
+    --accent: #15803d;
+    --accent-soft: #dcfce7;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.45;
+  }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 14px 14px 72px; }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .nav-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-nav {
+    text-decoration: none;
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .btn-nav.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .controls {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .search-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  input[type="search"] {
+    flex: 1;
+    min-width: 200px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--accent); }
+  .btn-action {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-action.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .strip { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip .cnum { opacity: 0.7; margin-left: 4px; font-weight: 600; }
+  #mapWrap { display: none; margin-bottom: 12px; }
+  #map { height: 320px; border-radius: 14px; border: 1px solid var(--line); }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 720px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .name { font-size: 16px; font-weight: 800; }
+  .cat-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .addr { font-size: 12.5px; color: var(--muted); }
+  .note-warn {
+    font-size: 11.5px;
+    background: #fee2e2;
+    color: #b91c1c;
+    padding: 3px 8px;
+    border-radius: 6px;
+    align-self: flex-start;
+    font-weight: 700;
+  }
+  .near-box {
+    background: #faf8f4;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 12.5px;
+  }
+  .near-title {
+    font-weight: 800;
+    font-size: 12px;
+    color: #78350f;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .near-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 0;
+    border-top: 1px dashed #e5e2da;
+  }
+  .near-item:first-of-type { border-top: 0; }
+  .near-item a { color: var(--ink); text-decoration: none; font-weight: 700; }
+  .near-item a:hover { text-decoration: underline; }
+  .dist { font-size: 11px; color: var(--amber); font-weight: 800; white-space: nowrap; }
+  .user-logs {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .log-pill {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    background: var(--amber-soft);
+    color: #78350f;
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  .log-del {
+    border: 0;
+    background: transparent;
+    color: #b91c1c;
+    font-weight: 800;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .add-form {
+    display: flex;
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .add-form input {
+    flex: 1;
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .add-form button {
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+  }
+  .link-map { color: var(--accent); font-weight: 700; text-decoration: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>⛳ 맛벌이 골프 &amp; 주변 맛집</h1>
+      <div class="sub">관리자 전용 · 골프장 40곳과 주변 아카이브 맛집 연계 · 라운딩 메모 누적</div>
+    </div>
+    <div class="nav-btns">
+      <button class="btn-nav" type="button" onclick="copyGolfNotes()">📋 쌓인 메모 복사</button>
+      <a class="btn-nav" href="admin.html">⚙️ 관리</a>
+      <a class="btn-nav dark" href="index.html">← 아카이브</a>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search-row">
+      <input id="q" type="search" placeholder="골프장명, 지역(용인·춘천·충주·송파) 검색…" />
+      <button class="btn-action" id="btnNear" type="button" onclick="toggleNear()">📍 내 주변 순</button>
+      <button class="btn-action" id="btnMap" type="button" onclick="toggleMap()">🗺️ 지도</button>
+    </div>
+    <div class="strip" id="catStrip"></div>
+    <div class="strip" id="regionStrip"></div>
+  </div>
+
+  <div id="mapWrap"><div id="map"></div></div>
+  <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;" id="countText"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js"></script>
+<script src="golf_data.js"></script>
+<script>
+const NOTES_KEY = 'matbury_golf_notes_v1';
+let golfNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}');
+let state = { cat: 'all', region: 'all', q: '', near: false, showMap: false, myLat: null, myLng: null };
+let map = null, markers = [];
+
+const FOOD_ITEMS = (typeof ITEMS !== 'undefined' ? ITEMS : []).filter(it => it.k === 'f' && typeof it.lat === 'number' && typeof it.lng === 'number');
+
+function distKm(lat1, lng1, lat2, lng2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLng/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function getNearbyRestaurants(g, maxKm = 25, limit = 4) {
+  if (typeof g.lat !== 'number' || typeof g.lng !== 'number') return [];
+  return FOOD_ITEMS
+    .map(f => ({ f, d: distKm(g.lat, g.lng, f.lat, f.lng) }))
+    .filter(x => x.d <= maxKm)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, limit);
+}
+
+function addNote(n) {
+  const inp = document.getElementById('note-inp-' + n);
+  const val = (inp.value || '').trim();
+  if (!val) return;
+  if (!golfNotes[n]) golfNotes[n] = [];
+  golfNotes[n].push({ text: val, date: new Date().toISOString().slice(0, 10) });
+  localStorage.setItem(NOTES_KEY, JSON.stringify(golfNotes));
+  inp.value = '';
+  render();
+}
+
+function delNote(n, idx) {
+  if (!golfNotes[n]) return;
+  golfNotes[n].splice(idx, 1);
+  if (!golfNotes[n].length) delete golfNotes[n];
+  localStorage.setItem(NOTES_KEY, JSON.stringify(golfNotes));
+  render();
+}
+
+function copyGolfNotes() {
+  const keys = Object.keys(golfNotes);
+  if (!keys.length) {
+    alert('아직 추가한 주변 식당·라운딩 메모가 없어요.');
+    return;
+  }
+  const lines = ['[맛벌이 골프 주변 맛집·라운딩 메모]'];
+  keys.forEach(n => {
+    const g = GOLF_ITEMS.find(x => String(x.n) === String(n));
+    lines.push(`\n⛳ ${g ? g.name : n}`);
+    golfNotes[n].forEach(m => lines.push(`- (${m.date}) ${m.text}`));
+  });
+  const txt = lines.join('\n');
+  navigator.clipboard.writeText(txt).then(() => alert('골프 메모를 복사했어요! 리오에게 보내주시면 원본에도 반영해 둘게요.')).catch(() => prompt('복사해서 보내주세요:', txt));
+}
+
+function toggleNear() {
+  if (state.near) { state.near = false; document.getElementById('btnNear').classList.remove('active'); render(); return; }
+  if (!navigator.geolocation) { alert('위치 정보를 지원하지 않는 브라우저예요.'); return; }
+  navigator.geolocation.getCurrentPosition(pos => {
+    state.myLat = pos.coords.latitude;
+    state.myLng = pos.coords.longitude;
+    state.near = true;
+    document.getElementById('btnNear').classList.add('active');
+    render();
+  }, () => alert('위치 권한을 허용해 주세요.'));
+}
+
+function toggleMap() {
+  state.showMap = !state.showMap;
+  document.getElementById('btnMap').classList.toggle('active', state.showMap);
+  document.getElementById('mapWrap').style.display = state.showMap ? 'block' : 'none';
+  if (state.showMap) setTimeout(() => { initMap(); renderMap(); }, 50);
+}
+
+function initMap() {
+  if (map) { map.invalidateSize(); return; }
+  map = L.map('map').setView([37.35, 127.3], 8);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function getFiltered() {
+  const ql = state.q.trim().toLowerCase();
+  let list = GOLF_ITEMS.filter(g => {
+    if (state.cat !== 'all' && g.pt !== state.cat) return false;
+    if (state.region !== 'all' && g.sido !== state.region) return false;
+    if (ql) {
+      const hay = (g.name + ' ' + (g.cat || '') + ' ' + (g.addr || '') + ' ' + (g.sido || '')).toLowerCase();
+      if (!hay.includes(ql)) return false;
+    }
+    return true;
+  });
+  if (state.near && state.myLat !== null) {
+    list = list.slice().sort((a, b) => distKm(state.myLat, state.myLng, a.lat, a.lng) - distKm(state.myLat, state.myLng, b.lat, b.lng));
+  }
+  return list;
+}
+
+function renderFilters() {
+  const cats = [['all', '전체'], ['골프장', '⛳ 골프장'], ['연습장·스크린', '🏌️ 연습장·스크린'], ['골프용품', '🛍️ 골프용품'], ['클럽하우스·기타', '🏠 기타']];
+  document.getElementById('catStrip').innerHTML = cats.map(([k, lbl]) => {
+    const cnt = k === 'all' ? GOLF_ITEMS.length : GOLF_ITEMS.filter(x => x.pt === k).length;
+    return `<button class="chip ${state.cat === k ? 'active' : ''}" type="button" onclick="state.cat='${k}';render();">${lbl}<span class="cnum">${cnt}</span></button>`;
+  }).join('');
+
+  const sidos = ['경기', '강원', '서울', '충북', '인천', '전북', '울산', '제주'];
+  const rList = [['all', '전국', GOLF_ITEMS.length]].concat(
+    sidos.map(s => [s, s, GOLF_ITEMS.filter(x => x.sido === s).length]).filter(x => x[2] > 0)
+  );
+  document.getElementById('regionStrip').innerHTML = rList.map(([k, lbl, cnt]) =>
+    `<button class="chip ${state.region === k ? 'active' : ''}" type="button" onclick="state.region='${k}';render();">${lbl}<span class="cnum">${cnt}</span></button>`
+  ).join('');
+}
+
+function renderMap() {
+  if (!map || !state.showMap) return;
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  const list = getFiltered();
+  const bounds = [];
+  list.forEach(g => {
+    if (typeof g.lat !== 'number' || typeof g.lng !== 'number') return;
+    const m = L.marker([g.lat, g.lng]).addTo(map).bindPopup(`<b>${esc(g.name)}</b><br>${esc(g.cat || g.pt)}<br><a href="${esc(g.url)}" target="_blank">네이버지도</a>`);
+    markers.push(m);
+    bounds.push([g.lat, g.lng]);
+  });
+  if (bounds.length) map.fitBounds(bounds, { padding: [24, 24] });
+}
+
+function render() {
+  renderFilters();
+  const list = getFiltered();
+  document.getElementById('countText').textContent = `총 ${list.length}곳`;
+  const grid = document.getElementById('grid');
+
+  grid.innerHTML = list.map(g => {
+    const nearList = getNearbyRestaurants(g, 25, 4);
+    const logs = golfNotes[g.n] || [];
+    const myD = (state.near && state.myLat !== null) ? ` · <b style="color:var(--accent);">${distKm(state.myLat, state.myLng, g.lat, g.lng).toFixed(1)}km</b>` : '';
+    const searchNearUrl = 'https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(g.name + ' 근처 맛집');
+    return `
+      <div class="card">
+        <div class="top">
+          <div class="name">${esc(g.name)}</div>
+          <span class="cat-badge">${esc(g.cat || g.pt)}</span>
+        </div>
+        ${g.note ? `<div class="note-warn">${esc(g.note)}</div>` : ''}
+        <div class="addr">${esc(g.addr || g.addrJibun || '')}${myD}</div>
+
+        <div class="near-box">
+          <div class="near-title">
+            <span>🍽️ 반경 25km 내 아카이브 맛집 (${nearList.length})</span>
+            <a href="${searchNearUrl}" target="_blank" rel="noopener" style="color:var(--amber);text-decoration:none;font-weight:700;">네이버 주변 검색 →</a>
+          </div>
+          ${nearList.length ? nearList.map(({ f, d }) => {
+            const fUrl = f.url || ('https://m.map.naver.com/search2/search.naver?query=' + encodeURIComponent(f.name + ' ' + (f.gu || f.sido || '')));
+            return `
+              <div class="near-item">
+                <a href="${esc(fUrl)}" target="_blank" rel="noopener">${f.vd ? '🐾 ' : ''}${esc(f.name)} <span style="color:var(--muted);font-weight:500;">(${esc(f.cat)})</span></a>
+                <span class="dist">${d.toFixed(1)}km</span>
+              </div>
+            `;
+          }).join('') : `<div style="color:var(--muted);font-size:12px;">반경 25km 내 저장된 맛집이 아직 없어요. 아래에 직접 기록해 쌓아보세요!</div>`}
+        </div>
+
+        ${logs.length ? `
+          <div class="user-logs">
+            ${logs.map((m, idx) => `
+              <div class="log-pill">
+                <span>📝 <b>${esc(m.date)}</b> · ${esc(m.text)}</span>
+                <button class="log-del" type="button" onclick="delNote(${g.n}, ${idx})">✕</button>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="add-form">
+          <input id="note-inp-${g.n}" type="text" placeholder="주변 추천 식당 / 메뉴 / 라운딩 메모 추가…" onkeydown="if(event.key==='Enter')addNote(${g.n})" />
+          <button type="button" onclick="addNote(${g.n})">저장</button>
+        </div>
+
+        <div class="card-foot">
+          <a class="link-map" href="${esc(g.url)}" target="_blank" rel="noopener">📍 네이버지도 열기</a>
+          <a class="link-map" style="color:var(--amber);" href="https://map.kakao.com/link/to/${encodeURIComponent(g.name)},${g.lat},${g.lng}" target="_blank" rel="noopener">🚗 카카오내비 길찾기</a>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  renderMap();
+}
+
+document.getElementById('q').addEventListener('input', e => {
+  state.q = e.target.value;
+  render();
+});
+
+render();
+</script>
+</body>
+</html>

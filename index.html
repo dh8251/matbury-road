@@ -600,7 +600,7 @@
     <div class="hdr-row">
       <div>
         <h1>🚶 맛벌이 로드 (matbury)</h1>
-        <div class="sub">맛집 1,025 · 가볼만한 스팟 170 · 총 1,195곳 아카이브</div>
+        <div class="sub">맛집 1,974 · 라이프·스팟 170 · 여행 487 · 총 2,631곳 아카이브</div>
         <div class="sub2">가본 곳 <span id="visitedCount">0</span>곳 · 회식·미팅 <span id="meetingCount">0</span>곳 · 가격대 Google Maps 기준</div>
       </div>
       <div class="hdr-btns">
@@ -616,7 +616,7 @@
       <a class="vt-btn" href="course.html" style="text-decoration:none;text-align:center;">🧭 추천 동선</a>
     </div>
   <div class="search-row">
-    <input id="q" type="search" placeholder="맛집·전시·팝업·사우나, 동네(송파동·성수), 메뉴 검색…" />
+    <input id="q" type="search" placeholder="맛집·블루리본·전현무계획·여행·계곡·숙소·라이프스팟 검색…" />
     <div class="strip" id="kindStrip"></div>
     <div class="strip" id="regionStrip"></div>
     <div class="strip" id="catStrip"></div>
@@ -631,6 +631,8 @@
       <button class="mini-pill" data-mode="unvisited" type="button">안 가본 곳</button>
       <button class="mini-pill" data-mode="visited" type="button">가본 곳</button>
       <button class="mini-pill" data-mode="tag:회식·미팅" type="button">🤝 회식·미팅</button>
+      <button class="mini-pill" data-mode="tag:🎖️ 블루리본" type="button">🎖️ 블루리본</button>
+      <button class="mini-pill" data-mode="tag:📺 전현무계획" type="button">📺 전현무계획</button>
       <button class="mini-pill" data-mode="notice" type="button">폐업·이전 주의</button>
     </div>
   </div>
@@ -682,7 +684,8 @@ const REGIONS = [
 const KINDS = [
   ['all', '전체'],
   ['food', '🍽️ 맛집'],
-  ['places', '🎡 가볼만한 곳']
+  ['places', '🏷️ 라이프·스팟'],
+  ['travel', '✈️ 여행']
 ];
 
 const FOOD_CATS = [
@@ -716,6 +719,17 @@ const PLACE_CATS = [
   ['카페·다이닝', '☕ 카페·다이닝']
 ];
 
+
+const TRAVEL_CATS = [
+  ['all', '전체'],
+  ['숙소', '🏨 숙소·캠핑'],
+  ['계곡·자연', '🏞️ 계곡·자연'],
+  ['바다·해변', '🏖️ 바다·해변'],
+  ['문화·명소', '🏛️ 문화·명소'],
+  ['온천·스파', '♨️ 온천·스파'],
+  ['로컬·맛집·카페', '🛍️ 로컬·맛집·카페']
+];
+
 const DELETED_SET = new Set(JSON.parse(localStorage.getItem('matbury_deleted_v1') || '[]'));
 function isDeleted(no) { return DELETED_SET.has(no); }
 
@@ -732,6 +746,7 @@ let state = {
 };
 
 function isPlace(it) { return !!it && it.k === 'p'; }
+function isTravel(it) { return !!it && it.k === 't'; }
 function hasXY(it) { return !!it && typeof it.lat === 'number' && typeof it.lng === 'number'; }
 
 function isVisited(no) {
@@ -815,15 +830,17 @@ function matchRegion(it, r) {
 
 function matchKind(it, k) {
   if (k === 'all') return true;
-  if (k === 'food') return !isPlace(it);
+  if (k === 'food') return !isPlace(it) && !isTravel(it);
   if (k === 'places') return isPlace(it);
+  if (k === 'travel') return isTravel(it);
   return isPlace(it) && it.pt === k;
 }
 
 function matchCat(it, k, cat) {
   if (cat === 'all') return true;
-  if (k === 'food') return !isPlace(it) && it.cg === cat;
+  if (k === 'food') return !isPlace(it) && !isTravel(it) && it.cg === cat;
   if (k === 'places') return isPlace(it) && it.pt === cat;
+  if (k === 'travel') return isTravel(it) && it.pt === cat;
   return true;
 }
 
@@ -900,7 +917,7 @@ document.getElementById('mapModal').addEventListener('click', e => {
 });
 
 function cardHTML(it) {
-  if (isPlace(it)) return placeCardHTML(it);
+  if (isPlace(it) || isTravel(it)) return placeCardHTML(it);
   const v = isVisited(it.n);
   const ntcBadge = it.ntc ? `<span class="badge-warn">${esc(it.ntc)}</span>` : '';
   const tagBadges = (it.tags || []).filter(t => t !== '한식·고기' && t !== '중식·서양식').map(t => `<span class="badge-tag">${esc(t)}</span>`).join('');
@@ -1013,7 +1030,7 @@ function renderStrips() {
     catStrip.innerHTML = '';
   } else {
     catStrip.style.display = 'flex';
-    const list = state.kind === 'food' ? FOOD_CATS : PLACE_CATS;
+    const list = state.kind === 'food' ? FOOD_CATS : (state.kind === 'travel' ? TRAVEL_CATS : PLACE_CATS);
     catStrip.innerHTML = list.map(([k, label]) => {
       const c = catCount(k);
       return `<button class="chip ${state.cat === k ? 'active' : ''}" type="button" onclick="setCat('${k}')">${label}<span class="cnum">${c.toLocaleString()}</span></button>`;
@@ -1187,7 +1204,7 @@ function render() {
   document.getElementById('countText').textContent = state.sortNear
     ? `내 근처 가까운 순 · ${list.length.toLocaleString()}곳`
     : `검색 결과 ${list.length.toLocaleString()}곳` +
-      (list.length ? ` · 맛집 ${foodCnt.toLocaleString()} · 가볼만한 곳 ${placeCnt.toLocaleString()}` : '');
+      (list.length ? ` · 맛집 ${foodCnt.toLocaleString()} · 라이프·스팟 ${placeCnt.toLocaleString()} · 여행 ${travelCnt.toLocaleString()}` : '');
   const grid = document.getElementById('grid');
   if (!list.length) {
     grid.innerHTML = '<div class="empty">조건에 맞는 곳이 없어요. 필터를 바꿔 보세요!</div>';
