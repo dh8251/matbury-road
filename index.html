@@ -766,7 +766,9 @@ function setView(mode) {
 }
 
 function renderMap() {
-  const el = document.getElementById('mapView');
+  const userPos = (typeof state.myLat === 'number' && typeof state.myLng === 'number')
+    ? { lat: state.myLat, lng: state.myLng }
+    : null;
   if (!lMap) {
     const center = userPos ? [userPos.lat, userPos.lng] : [37.5145, 127.1066];
     lMap = L.map('mapView').setView(center, userPos ? 13 : 11);
