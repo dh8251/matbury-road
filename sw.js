@@ -1,4 +1,4 @@
-const CACHE_NAME = 'matbury-1026-v22';
+const CACHE_NAME = 'matbury-1026-v23';
 const ASSETS = [
   './',
   './index.html',

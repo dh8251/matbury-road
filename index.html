@@ -175,12 +175,10 @@
   input[type="search"]:focus { border-color: var(--accent); }
   .strip {
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
-    overflow-x: auto;
     padding: 8px 0 2px;
-    scrollbar-width: none;
   }
-  .strip::-webkit-scrollbar { display: none; }
   .chip {
     flex: 0 0 auto;
     border: 1px solid var(--line);
