@@ -579,7 +579,7 @@ const DEL_KEY = 'matbury_deleted_v1';
 const CUSTOM_KEY = 'matbury_custom_items_v1';
 let deletedSet = new Set(JSON.parse(localStorage.getItem(DEL_KEY) || '[]'));
 let customItems = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '[]');
-let tab = 'notice';
+let tab = 'all';
 let q = '';
 let regionSido = '';
 let regionGu = '';
@@ -789,13 +789,13 @@ function renderTabs() {
   const delCnt = deletedSet.size;
   const allCnt = ITEMS.length - delCnt;
   const list = [
+    ['all', `📋 아카이브 전체 (${allCnt})`],
+    ['visited', `🐾 클리어 (${visCnt})`],
+    ['meeting', `🤝 회식·미팅 (${meetCnt})`],
     ['notice', `⚠️ 폐업·주의 (${ntcCnt})`],
     ['hospital', `🏥 병원 (${hospCnt})`],
     ['custom', `➕ 추가 대기 (${custCnt})`],
-    ['visited', `🐾 클리어 (${visCnt})`],
-    ['meeting', `🤝 회식·미팅 (${meetCnt})`],
-    ['deleted', `🗑️ 삭제됨 (${delCnt})`],
-    ['all', `📋 전체 (${allCnt})`]
+    ['deleted', `🗑️ 삭제됨 (${delCnt})`]
   ];
   document.getElementById('tabs').innerHTML = list.map(([k, lbl]) =>
     `<button class="tab ${tab === k ? 'active' : ''}" type="button" onclick="setTab('${k}')">${lbl}</button>`
