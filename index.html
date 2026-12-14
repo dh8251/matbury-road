@@ -469,6 +469,31 @@
   .pdesc { font-size: 13px; color: var(--ink); opacity: .92; }
   .map-note { font-size: 12px; color: var(--muted); margin: 2px 0 6px; }
   .map-link.src { color: var(--green); }
+  .stamp-visited {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #15803d;
+    background: #dcfce7;
+    border: 1.5px solid #86efac;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: -0.2px;
+  }
+  .stamp-meeting {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #b45309;
+    background: #fef3c7;
+    border: 1px solid #fde68a;
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
 </style>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
@@ -889,13 +914,9 @@ function cardHTML(it) {
       <div class="addr">${esc(it.addr || '주소 정보 없음')}</div>
       ${(ntcBadge || tagBadges || lbls || it.memo) ? `<div class="badges">${ntcBadge}${tagBadges}${lbls}${it.memo ? `<span class="badge-lbl">📝 ${esc(it.memo)}</span>` : ''}</div>` : ''}
       <div class="actions">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-visit ${v ? 'on' : ''}" type="button" onclick="toggleVisited(${it.n})">
-            ${v ? '✓ 가봤어요' : '가봤어요'}
-          </button>
-          <button class="btn-meet ${isMeeting(it.n) ? 'on' : ''}" type="button" onclick="toggleMeeting(${it.n})">
-            ${isMeeting(it.n) ? '✓ 회식·미팅' : '🤝 회식·미팅'}
-          </button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${v ? `<span class="stamp-visited">🚩 맛벌이 클리어</span>` : ''}
+          ${isMeeting(it.n) ? `<span class="stamp-meeting">🤝 회식·미팅</span>` : ''}
         </div>
         <div class="act-right">
           ${pinBtn}
@@ -927,10 +948,8 @@ function placeCardHTML(it) {
       ${it.ntc || meta.length ? `<div class="pmeta">${it.ntc ? `<span class="badge-warn">${esc(it.ntc)}</span>` : ''}${meta.join('')}</div>` : ''}
       ${it.desc ? `<div class="pdesc">${esc(it.desc)}</div>` : ''}
       <div class="actions">
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-visit ${v ? 'on' : ''}" type="button" onclick="toggleVisited(${it.n})">
-            ${v ? '✓ 가봤어요' : '가봤어요'}
-          </button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${v ? `<span class="stamp-visited">🚩 맛벌이 클리어</span>` : ''}
         </div>
         <div class="act-right">
           ${pinBtn}

@@ -26,7 +26,7 @@
     color: var(--ink);
     line-height: 1.45;
   }
-  .wrap { max-width: 900px; margin: 0 auto; padding: 16px 14px 64px; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 64px; }
   header {
     display: flex;
     flex-wrap: wrap;
@@ -72,7 +72,7 @@
   }
   .tabs {
     display: flex;
-    gap: 8px;
+    gap: 7px;
     flex-wrap: wrap;
     margin-bottom: 10px;
   }
@@ -80,9 +80,9 @@
     border: 1px solid var(--line);
     background: var(--card);
     color: var(--ink);
-    padding: 8px 13px;
+    padding: 7px 12px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -155,12 +155,39 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
     margin-top: 6px;
     padding-top: 8px;
     border-top: 1px solid var(--line);
   }
+  .btn-group {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .btn-toggle {
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--ink);
+    padding: 5px 9px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-toggle.on-visit {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border-color: #86efac;
+  }
+  .btn-toggle.on-meet {
+    background: var(--accent-soft);
+    color: #b45309;
+    border-color: #fde68a;
+  }
   .link {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--accent);
     text-decoration: none;
@@ -169,9 +196,9 @@
     border: 0;
     background: var(--danger-soft);
     color: var(--danger);
-    padding: 6px 12px;
+    padding: 5px 10px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -179,9 +206,9 @@
     border: 0;
     background: var(--ok-soft);
     color: var(--ok);
-    padding: 6px 12px;
+    padding: 5px 10px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 11.5px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -198,17 +225,17 @@
   <header>
     <div>
       <h1>⚙️ 맛벌이 로드 · 관리자</h1>
-      <div class="sub">폐업·정보 변경 주의 장소를 확인하고 직접 삭제·복구할 수 있어요</div>
+      <div class="sub">다녀옴 · 회식·미팅 · 폐업 삭제를 한 곳에서 관리해요</div>
     </div>
     <a class="back-btn" href="index.html">← 아카이브로 돌아가기</a>
   </header>
 
   <div class="notice-box">
     <div>
-      <b>삭제 안내:</b> 여기서 삭제하면 현재 기기·앱에서 <b>즉시 숨겨집니다</b>.<br>
-      웹 원본에서도 영구 삭제하려면 오른쪽 버튼으로 복사해 리오에게 보내주세요!
+      <b>관리자 안내:</b> 여기서 체크/삭제한 내용은 이 기기에 <b>즉시 반영</b>됩니다.<br>
+      웹 원본에도 영구 반영하려면 변경 내역을 복사해 리오에게 보내주세요!
     </div>
-    <button class="copy-btn" id="copyBtn" type="button" onclick="copyDeleted()">📋 삭제 목록 복사 (0건)</button>
+    <button class="copy-btn" id="copyBtn" type="button" onclick="copyChanges()">📋 변경 내역 복사</button>
   </div>
 
   <div class="tabs" id="tabs"></div>
@@ -218,39 +245,77 @@
 
 <script src="data.js"></script>
 <script>
-const STORAGE_KEY = 'matbury_deleted_v1';
-let deletedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+const DEL_KEY = 'matbury_deleted_v1';
+let deletedSet = new Set(JSON.parse(localStorage.getItem(DEL_KEY) || '[]'));
 let tab = 'notice';
 let q = '';
 
-function saveDeleted() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([...deletedSet]));
-  updateCopyBtn();
+function isVisited(no) {
+  const saved = localStorage.getItem('visited_' + no);
+  if (saved === '1') return true;
+  if (saved === '0') return false;
+  return !!(ITEM_MAP[no] && ITEM_MAP[no].vd);
 }
 
-function updateCopyBtn() {
-  document.getElementById('copyBtn').textContent = `📋 삭제 목록 복사 (${deletedSet.size}건)`;
+function toggleVisited(no) {
+  localStorage.setItem('visited_' + no, isVisited(no) ? '0' : '1');
+  render();
+}
+
+function isMeeting(no) {
+  const saved = localStorage.getItem('meeting_' + no);
+  if (saved === '1') return true;
+  if (saved === '0') return false;
+  const it = ITEM_MAP[no];
+  return !!(it && (it.tags || []).includes('회식·미팅'));
+}
+
+function toggleMeeting(no) {
+  localStorage.setItem('meeting_' + no, isMeeting(no) ? '0' : '1');
+  render();
 }
 
 function toggleDelete(n) {
   if (deletedSet.has(n)) deletedSet.delete(n);
   else deletedSet.add(n);
-  saveDeleted();
+  localStorage.setItem(DEL_KEY, JSON.stringify([...deletedSet]));
   render();
 }
 
-function copyDeleted() {
-  if (deletedSet.size === 0) {
-    alert('아직 삭제한 장소가 없어요.');
+function copyChanges() {
+  const lines = [];
+  if (deletedSet.size) {
+    lines.push(`[삭제 (${deletedSet.size}곳)]`);
+    [...deletedSet].forEach(n => {
+      const it = ITEM_MAP[n];
+      lines.push(it ? `- [${n}] ${it.name}` : `- [${n}]`);
+    });
+  }
+  const vChanged = ITEMS.filter(it => {
+    const s = localStorage.getItem('visited_' + it.n);
+    return (s === '1' && !it.vd) || (s === '0' && it.vd);
+  });
+  if (vChanged.length) {
+    lines.push(`\n[클리어 변경 (${vChanged.length}곳)]`);
+    vChanged.forEach(it => lines.push(`- [${it.n}] ${it.name}: ${isVisited(it.n) ? '클리어 체크' : '해제'}`));
+  }
+  const mChanged = ITEMS.filter(it => {
+    const s = localStorage.getItem('meeting_' + it.n);
+    const orig = (it.tags || []).includes('회식·미팅');
+    return (s === '1' && !orig) || (s === '0' && orig);
+  });
+  if (mChanged.length) {
+    lines.push(`\n[회식·미팅 변경 (${mChanged.length}곳)]`);
+    mChanged.forEach(it => lines.push(`- [${it.n}] ${it.name}: ${isMeeting(it.n) ? '체크' : '해제'}`));
+  }
+
+  if (!lines.length) {
+    alert('아직 변경된 내용이 없어요.');
     return;
   }
-  const lines = [...deletedSet].map(n => {
-    const it = ITEM_MAP[n];
-    return it ? `- [${it.n}] ${it.name} (${it.addr || '주소 없음'})` : `- [${n}]`;
-  });
-  const text = `맛벌이 로드에서 아래 ${deletedSet.size}곳 영구 삭제해 주세요:\n` + lines.join('\n');
+  const text = `맛벌이 로드 원본에 아래 변경 사항 반영해 주세요:\n` + lines.join('\n');
   navigator.clipboard.writeText(text).then(() => {
-    alert('삭제 목록을 복사했어요! 리오 채팅창에 붙여넣어 보내주시면 원본에서도 영구 삭제할게요.');
+    alert('변경 내역을 복사했어요! 리오에게 붙여넣어 보내주시면 웹 원본에도 영구 반영할게요.');
   }).catch(() => {
     prompt('아래 내용을 복사해서 리오에게 보내주세요:', text);
   });
@@ -268,12 +333,16 @@ function esc(s) {
 
 function renderTabs() {
   const ntcCnt = ITEMS.filter(it => it.ntc && !deletedSet.has(it.n)).length;
+  const visCnt = ITEMS.filter(it => isVisited(it.n) && !deletedSet.has(it.n)).length;
+  const meetCnt = ITEMS.filter(it => isMeeting(it.n) && !deletedSet.has(it.n)).length;
   const delCnt = deletedSet.size;
   const allCnt = ITEMS.length - delCnt;
   const list = [
-    ['notice', `⚠️ 폐업·이전 주의 (${ntcCnt})`],
-    ['deleted', `🗑️ 삭제한 항목 (${delCnt})`],
-    ['all', `📋 전체 목록 (${allCnt})`]
+    ['notice', `⚠️ 폐업·주의 (${ntcCnt})`],
+    ['visited', `🚩 클리어 (${visCnt})`],
+    ['meeting', `🤝 회식·미팅 (${meetCnt})`],
+    ['deleted', `🗑️ 삭제됨 (${delCnt})`],
+    ['all', `📋 전체 (${allCnt})`]
   ];
   document.getElementById('tabs').innerHTML = list.map(([k, lbl]) =>
     `<button class="tab ${tab === k ? 'active' : ''}" type="button" onclick="setTab('${k}')">${lbl}</button>`
@@ -287,17 +356,15 @@ function setTab(k) {
 
 function render() {
   renderTabs();
-  updateCopyBtn();
   const ql = q.trim().toLowerCase();
   let list = ITEMS.filter(it => {
     const isDel = deletedSet.has(it.n);
-    if (tab === 'notice') {
-      if (!it.ntc || isDel) return false;
-    } else if (tab === 'deleted') {
-      if (!isDel) return false;
-    } else {
-      if (isDel) return false;
-    }
+    if (tab === 'notice' && (!it.ntc || isDel)) return false;
+    else if (tab === 'visited' && (!isVisited(it.n) || isDel)) return false;
+    else if (tab === 'meeting' && (!isMeeting(it.n) || isDel)) return false;
+    else if (tab === 'deleted' && !isDel) return false;
+    else if (tab === 'all' && isDel) return false;
+
     if (ql) {
       const text = (it.name + ' ' + (it.addr || '') + ' ' + (it.cat || '') + ' ' + (it.ntc || '')).toLowerCase();
       if (!text.includes(ql)) return false;
@@ -305,7 +372,7 @@ function render() {
     return true;
   });
 
-  if (tab === 'all' && !ql) list = list.slice(0, 100);
+  if (!ql && list.length > 100) list = list.slice(0, 100);
 
   const grid = document.getElementById('grid');
   if (!list.length) {
@@ -315,6 +382,8 @@ function render() {
 
   grid.innerHTML = list.map(it => {
     const isDel = deletedSet.has(it.n);
+    const v = isVisited(it.n);
+    const m = isMeeting(it.n);
     const kindLabel = it.k === 'p' ? `🎡 ${it.pt || '스팟'}` : `🍽️ ${it.cat || '맛집'}`;
     return `
       <div class="card ${isDel ? 'deleted' : ''}">
@@ -325,11 +394,23 @@ function render() {
         ${it.ntc ? `<div class="warn">${esc(it.ntc)}</div>` : ''}
         <div class="addr">${esc(it.addr || '주소 정보 없음')}</div>
         <div class="actions">
-          <a class="link" href="${naverUrl(it)}" target="_blank" rel="noopener">네이버지도에서 확인 →</a>
-          ${isDel
-            ? `<button class="btn-res" type="button" onclick="toggleDelete(${it.n})">↩️ 복구</button>`
-            : `<button class="btn-del" type="button" onclick="toggleDelete(${it.n})">🗑️ 삭제</button>`
-          }
+          <div class="btn-group">
+            <button class="btn-toggle ${v ? 'on-visit' : ''}" type="button" onclick="toggleVisited(${it.n})">
+              ${v ? '🚩 맛벌이 클리어' : '클리어'}
+            </button>
+            ${it.k !== 'p' ? `
+              <button class="btn-toggle ${m ? 'on-meet' : ''}" type="button" onclick="toggleMeeting(${it.n})">
+                ${m ? '✓ 회식·미팅' : '🤝 회식·미팅'}
+              </button>
+            ` : ''}
+          </div>
+          <div class="btn-group" style="align-items:center;">
+            <a class="link" href="${naverUrl(it)}" target="_blank" rel="noopener">지도 →</a>
+            ${isDel
+              ? `<button class="btn-res" type="button" onclick="toggleDelete(${it.n})">↩️ 복구</button>`
+              : `<button class="btn-del" type="button" onclick="toggleDelete(${it.n})">🗑️ 삭제</button>`
+            }
+          </div>
         </div>
       </div>
     `;
