@@ -590,6 +590,338 @@
     color: #fff;
     border-color: var(--ink);
   }
+  /* ── 🧭 인페이지 추천 동선 (코스 빌더) ── */
+  .course-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: var(--bg);
+    flex-direction: column;
+    height: 100%;
+    height: 100dvh;
+  }
+  .course-overlay.open { display: flex; }
+  .course-hdr {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .ch-back {
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 7px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .ch-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .ch-title small {
+    display: block;
+    margin-top: 1px;
+    font-family: Pretendard, -apple-system, sans-serif;
+    font-size: 11.5px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .ch-copy {
+    flex: 0 0 auto;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .course-body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 12px 14px 24px;
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .course-sec { margin-bottom: 14px; }
+  .cs-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    margin: 2px 0 6px;
+  }
+  .course-overlay .chip .cnum {
+    font-size: 10.5px;
+    font-weight: 600;
+    opacity: .55;
+    margin-left: 4px;
+  }
+  .course-overlay .chip.active .cnum { opacity: .85; }
+  .course-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .ct-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 8px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ct-btn.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .ct-n { font-size: 10.5px; font-weight: 700; opacity: .55; margin-left: 3px; }
+  .ct-btn.active .ct-n { opacity: .8; }
+  #courseQ { margin-bottom: 8px; }
+  .course-auto {
+    width: 100%;
+    border: 1.5px dashed var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .cand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 9px 11px;
+    margin-bottom: 6px;
+  }
+  .cand.sel { border-color: var(--accent); background: var(--accent-soft); }
+  .cd-main { flex: 1 1 auto; min-width: 0; }
+  .cd-name { font-size: 14px; font-weight: 700; word-break: keep-all; }
+  .cd-name .cat { margin-left: 5px; font-weight: 600; }
+  .cd-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: keep-all; }
+  .cd-add {
+    flex: 0 0 auto;
+    border: 1.5px solid var(--accent);
+    background: var(--card);
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .cand.sel .cd-add { background: var(--accent); color: #fff; }
+  .course-note {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--chip);
+    border-radius: 8px;
+    padding: 6px 9px;
+    margin-bottom: 7px;
+    line-height: 1.4;
+  }
+  .cd-near {
+    display: inline-block;
+    margin-left: 5px;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--green);
+    background: var(--green-soft);
+    padding: 1px 5px;
+    border-radius: 5px;
+    vertical-align: 1px;
+  }
+  .course-empty {
+    font-size: 12.5px;
+    color: var(--muted);
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    line-height: 1.65;
+  }
+  .course-route { margin-top: 6px; }
+  #courseMap {
+    display: none;
+    height: 250px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    margin-bottom: 10px;
+    background: var(--chip);
+    overflow: hidden;
+  }
+  .stop {
+    display: flex;
+    gap: 9px;
+    align-items: flex-start;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 11px;
+  }
+  .stop-no {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    background: var(--ink);
+  }
+  .stop-no.k-food { background: #C84B31; }
+  .stop-no.k-cafe { background: #B45309; }
+  .stop-no.k-spot { background: #2D6A4F; }
+  .course-pin {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #fff;
+    background: #1F1E1C;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 7px rgba(0,0,0,.35);
+  }
+  .course-pin.k-food { background: #C84B31; }
+  .course-pin.k-cafe { background: #B45309; }
+  .course-pin.k-spot { background: #2D6A4F; }
+  .stop-main { flex: 1 1 auto; min-width: 0; }
+  .stop-name { font-size: 14px; font-weight: 700; word-break: keep-all; }
+  .stop-name .cat { margin-left: 5px; }
+  .stop-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .stop-addr { font-size: 11.5px; color: var(--muted); margin-top: 1px; word-break: keep-all; }
+  .stop-links { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .stop-links a { font-size: 11.5px; font-weight: 700; color: var(--accent); text-decoration: none; }
+  .stop-tools { flex: 0 0 auto; display: flex; gap: 4px; }
+  .stop-tools button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid var(--line);
+    background: var(--chip);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .stop-tools button:disabled { opacity: .3; cursor: default; }
+  .stop-tools button.del { color: var(--accent); }
+  .leg2 {
+    margin: 6px 0 6px 31px;
+    padding: 7px 10px;
+    border-left: 2px dashed var(--blue);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--blue);
+  }
+  .leg-links2 { display: flex; gap: 6px; flex-wrap: wrap; }
+  .leg-links2 a {
+    text-decoration: none;
+    background: var(--blue-soft);
+    color: var(--blue);
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .course-foot {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: var(--card);
+  }
+  .cf-info { flex: 1 1 auto; min-width: 0; font-size: 12.5px; font-weight: 800; }
+  .cf-info small { display: block; margin-top: 1px; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .cf-btn {
+    flex: 0 0 auto;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 10px 14px;
+    border-radius: 11px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .course-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(86px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(8px);
+    background: rgba(31,30,28,.93);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px 15px;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity .18s, transform .18s;
+    pointer-events: none;
+    z-index: 120;
+    max-width: 86vw;
+    text-align: center;
+  }
+  .course-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  @media (min-width: 900px) {
+    .course-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 0 22px;
+      align-items: start;
+    }
+    .course-pick { grid-column: 1; }
+    .course-route { grid-column: 2; grid-row: 1; position: sticky; top: 0; }
+    #courseMap { height: 300px; }
+  }
 </style>
 </head>
 <body>
@@ -614,7 +946,7 @@
   <div class="view-toggle">
       <button class="vt-btn active" id="vtList" type="button" onclick="setView('list')">📋 목록 보기</button>
       <button class="vt-btn" id="vtMap" type="button" onclick="setView('map')">🗺️ 지도 보기</button>
-      <a class="vt-btn" href="course.html" style="text-decoration:none;text-align:center;">🧭 추천 동선</a>
+      <button class="vt-btn" id="vtCourse" type="button" onclick="openCourse()">🧭 추천 동선</button>
     </div>
   <div class="search-row">
     <input id="q" type="search" placeholder="맛집·블루리본·전현무계획·여행·계곡·숙소·라이프스팟 검색…" />
@@ -647,6 +979,41 @@
   <div class="grid" id="grid"></div>
   <button class="more-btn" id="moreBtn" type="button" style="display:none;">더 보기</button>
 </div>
+
+<div class="course-overlay" id="courseOverlay" role="dialog" aria-modal="true" aria-label="추천 동선 만들기">
+  <div class="course-hdr">
+    <button class="ch-back" type="button" onclick="closeCourse()">← 뒤로</button>
+    <div class="ch-title">🧭 추천 동선 만들기<small>이 지역 식당·카페·가볼만한 곳을 직접 골라 코스로</small></div>
+    <button class="ch-copy" type="button" onclick="copyCourse()">📋 코스 복사</button>
+  </div>
+  <div class="course-body">
+    <div class="course-pick">
+      <div class="course-sec">
+        <div class="cs-label">📍 지역</div>
+        <div class="strip" id="courseSidoStrip"></div>
+        <div class="strip" id="courseGuStrip" style="display:none;"></div>
+      </div>
+      <div class="course-sec">
+        <div class="cs-label">🧩 담을 곳 고르기</div>
+        <div class="course-tabs" id="courseTabs"></div>
+        <input id="courseQ" type="search" placeholder="이 지역에서 이름·동·업종으로 찾기 (예: 잠실, 오마카세)" />
+        <button class="course-auto" type="button" onclick="autoCourse()">🎲 자동 추천 (식사→카페→스팟)</button>
+        <div class="course-list" id="courseList"></div>
+        <button class="more-btn" id="courseMore" type="button" style="display:none;">더 보기</button>
+      </div>
+    </div>
+    <div class="course-route" id="courseRoute">
+      <div class="cs-label">🧭 선택한 동선 <span id="courseRouteCount"></span></div>
+      <div id="courseMap"></div>
+      <div id="courseStops"></div>
+    </div>
+  </div>
+  <div class="course-foot">
+    <div class="cf-info" id="courseFootInfo">담은 곳 0곳<br><small>목록에서 + 담기로 골라 보세요</small></div>
+    <button class="cf-btn" type="button" onclick="scrollToCourseRoute()">동선 보기</button>
+  </div>
+</div>
+<div class="course-toast" id="courseToast"></div>
 
 <div class="modal-bg" id="mapModal">
   <div class="modal">
@@ -1327,6 +1694,734 @@ document.getElementById('pickBtn').addEventListener('click', () => {
 updateVisitedCount();
 renderStrips();
 render();
+
+/* ═════════════ 🧭 인페이지 추천 동선 (코스 빌더) ═════════════ */
+const COURSE_KEY = 'matbury_course_v1';
+const COURSE_TABS = [
+  ['food', '🍽️ 식당'],
+  ['cafe', '☕ 카페·베이커리'],
+  ['spot', '🏷️ 가볼만한 곳']
+];
+const COURSE_SIDO_OPTS = [
+  ['all', '전체'],
+  ['near', '📍 내 주변'],
+  ['서울', '서울'],
+  ['경기', '경기'],
+  ['인천', '인천'],
+  ['제주', '제주'],
+  ['강원', '강원'],
+  ['충청대전', '충청·대전'],
+  ['전라광주', '전라·광주'],
+  ['부산경남', '부산·경남'],
+  ['대구경북', '대구·경북']
+];
+const COURSE_SIDO_GROUPS = {
+  '서울': ['서울'],
+  '경기': ['경기'],
+  '인천': ['인천'],
+  '제주': ['제주'],
+  '강원': ['강원'],
+  '충청대전': ['충북', '충남', '대전', '세종'],
+  '전라광주': ['전북', '전남', '광주', '광주전남'],
+  '부산경남': ['부산', '경남', '울산'],
+  '대구경북': ['대구', '경북']
+};
+const COURSE_SEOUL_GU = ['송파구', '강남구', '성동구', '종로구', '중구', '용산구', '서초구', '마포구', '영등포구', '동대문구', '강동구', '광진구'];
+
+let courseState = {
+  sido: '서울',
+  gu: '송파구',
+  tab: 'food',
+  q: '',
+  listLimit: 40,
+  stops: [],
+  myLat: null,
+  myLng: null
+};
+
+function courseSidoKey(it) {
+  let s = String(it.sido || '');
+  if (!s) {
+    const a = String(it.addr || '');
+    if (a.indexOf('서울') === 0) s = '서울';
+    else if (a.indexOf('경기') === 0) s = '경기';
+    else if (a.indexOf('인천') === 0) s = '인천';
+    else if (a.indexOf('제주') === 0) s = '제주';
+    else if (a.indexOf('강원') === 0) s = '강원';
+    else if (a.indexOf('부산') === 0) s = '부산';
+    else if (a.indexOf('대구') === 0) s = '대구';
+    else if (a.indexOf('울산') === 0) s = '울산';
+    else if (a.indexOf('전남') === 0) s = '전남';
+    else if (a.indexOf('전북') === 0) s = '전북';
+    else if (a.indexOf('광주') === 0) s = '광주';
+    else if (a.indexOf('충남') === 0) s = '충남';
+    else if (a.indexOf('충북') === 0) s = '충북';
+    else if (a.indexOf('경남') === 0) s = '경남';
+    else if (a.indexOf('경북') === 0) s = '경북';
+  }
+  if (s.indexOf('서울') === 0) return '서울';
+  if (s.indexOf('경기') === 0) return '경기';
+  if (s.indexOf('인천') === 0) return '인천';
+  if (s.indexOf('제주') === 0) return '제주';
+  if (s.indexOf('강원') === 0) return '강원';
+  if (s.indexOf('충북') === 0 || s.indexOf('충청북') === 0) return '충북';
+  if (s.indexOf('충남') === 0 || s.indexOf('충청남') === 0) return '충남';
+  if (s.indexOf('대전') === 0) return '대전';
+  if (s.indexOf('세종') === 0) return '세종';
+  if (s.indexOf('전북') === 0) return '전북';
+  if (s.indexOf('전남광주') === 0) return '광주전남';
+  if (s.indexOf('전남') === 0 || s.indexOf('전라남') === 0) return '전남';
+  if (s.indexOf('광주') === 0) return '광주';
+  if (s.indexOf('경북') === 0 || s.indexOf('경상북') === 0) return '경북';
+  if (s.indexOf('경남') === 0 || s.indexOf('경상남') === 0) return '경남';
+  if (s.indexOf('부산') === 0) return '부산';
+  if (s.indexOf('대구') === 0) return '대구';
+  if (s.indexOf('울산') === 0) return '울산';
+  return '';
+}
+
+function courseIsCafe(it) {
+  const cg = it.cg || '';
+  if (/카페|베이커리|디저트|CAFE/.test(cg)) return true;
+  return /카페|베이커리|디저트/.test(it.cat || '');
+}
+
+function courseKind(it) {
+  if (!it) return null;
+  if (it.k === 'p' || it.k === 't') return 'spot';
+  if ((it.cg || '').indexOf('기타·비음식') === 0) return null;
+  return courseIsCafe(it) ? 'cafe' : 'food';
+}
+
+function courseInRegionStrict(it) {
+  if (courseState.sido === 'all') return true;
+  const key = courseSidoKey(it);
+  const group = COURSE_SIDO_GROUPS[courseState.sido] || [];
+  if (group.indexOf(key) < 0) return false;
+  if (courseState.sido === '서울' && courseState.gu !== 'all') {
+    const gu = it.gu || '';
+    if (courseState.gu === '기타') return !!gu && COURSE_SEOUL_GU.indexOf(gu) < 0;
+    return gu === courseState.gu;
+  }
+  return true;
+}
+
+function courseInRegion(it) {
+  if (courseState.sido === 'near') {
+    return courseState.myLat !== null && hasXY(it) &&
+      distKm(courseState.myLat, courseState.myLng, it.lat, it.lng) <= 6;
+  }
+  return courseInRegionStrict(it);
+}
+
+function courseRegionCenter() {
+  let slat = 0, slng = 0, n = 0;
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i];
+    if (!courseBaseOK(it)) continue;
+    if (!courseInRegionStrict(it)) continue;
+    slat += it.lat; slng += it.lng; n++;
+  }
+  if (!n) return null;
+  return { lat: slat / n, lng: slng / n };
+}
+
+function courseMatchQ(it) {
+  const q = courseState.q.trim().toLowerCase();
+  if (!q) return true;
+  return haystack(it).includes(q);
+}
+
+function courseBaseOK(it) {
+  if (isDeleted(it.n)) return false;
+  if (!hasXY(it)) return false;
+  if ((it.ntc || '').indexOf('폐업') >= 0) return false;
+  return true;
+}
+
+/* ── 코스에 담긴 곳 ── */
+function courseStops() {
+  return courseState.stops.map(n => ITEM_MAP[n]).filter(it => it && !isDeleted(it.n));
+}
+
+function saveCourse() {
+  try {
+    localStorage.setItem(COURSE_KEY, JSON.stringify({
+      stops: courseState.stops,
+      sido: courseState.sido,
+      gu: courseState.gu,
+      tab: courseState.tab
+    }));
+  } catch (e) {}
+}
+
+function loadCourse() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(COURSE_KEY) || 'null');
+    if (!raw) return;
+    if (Array.isArray(raw.stops)) {
+      courseState.stops = raw.stops.filter(n => ITEM_MAP[n] && hasXY(ITEM_MAP[n]) && !isDeleted(n));
+    }
+    if (raw.sido) courseState.sido = raw.sido;
+    if (raw.gu) courseState.gu = raw.gu;
+    if (raw.tab && COURSE_TABS.some(t => t[0] === raw.tab)) courseState.tab = raw.tab;
+  } catch (e) {}
+}
+
+function courseRegionLabel() {
+  if (courseState.sido === 'all') return '전체 지역';
+  if (courseState.sido === 'near') return '내 주변 6km';
+  const row = COURSE_SIDO_OPTS.find(o => o[0] === courseState.sido);
+  const name = row ? row[1] : courseState.sido;
+  if (courseState.sido === '서울' && courseState.gu !== 'all') {
+    return '서울 · ' + (courseState.gu === '기타' ? '기타 지역' : courseState.gu);
+  }
+  return name;
+}
+
+let _courseToastTimer = null;
+function showCourseToast(msg) {
+  const el = document.getElementById('courseToast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(_courseToastTimer);
+  _courseToastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+}
+
+/* ── 열기 / 닫기 ── */
+function syncCourseRegionFromMain() {
+  const map = {
+    '송파구': ['서울', '송파구'],
+    '강남구': ['서울', '강남구'],
+    '서울기타': ['서울', '기타'],
+    '경기도': ['경기', 'all'],
+    '제주특별자치도': ['제주', 'all'],
+    '강원특별자치도': ['강원', 'all'],
+    '전남광주': ['전라광주', 'all'],
+    '충청대전': ['충청대전', 'all'],
+    '부산영남': ['부산경남', 'all'],
+    '인천광역시': ['인천', 'all']
+  };
+  const m = map[state.region];
+  if (!m) return false;
+  courseState.sido = m[0];
+  courseState.gu = m[1];
+  return true;
+}
+
+function openCourse() {
+  const ov = document.getElementById('courseOverlay');
+  if (!ov) return;
+  syncCourseRegionFromMain();
+  ov.classList.add('open');
+  ov.setAttribute('aria-hidden', 'false');
+  document.documentElement.style.overflow = 'hidden';
+  document.body.style.overflow = 'hidden';
+  courseState.listLimit = 40;
+  renderCourseAll();
+  const body = ov.querySelector('.course-body');
+  if (body) body.scrollTop = 0;
+  setTimeout(() => { if (courseMap) courseMap.invalidateSize(); }, 160);
+}
+
+function closeCourse() {
+  const ov = document.getElementById('courseOverlay');
+  if (!ov) return;
+  ov.classList.remove('open');
+  ov.setAttribute('aria-hidden', 'true');
+  document.documentElement.style.overflow = '';
+  document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.getElementById('courseOverlay').classList.contains('open')) {
+    closeCourse();
+  }
+});
+
+function scrollToCourseRoute() {
+  const el = document.getElementById('courseRoute');
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ── 렌더 ── */
+function renderCourseAll() {
+  renderCourseRegionStrip();
+  renderCourseTabs();
+  renderCourseList();
+  renderCourseRoute();
+  renderCourseFoot();
+}
+
+function renderCourseRegionStrip() {
+  const cnt = {};
+  let allCnt = 0;
+  const guCnt = {};
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i];
+    if (!courseBaseOK(it)) continue;
+    if (courseKind(it) !== courseState.tab) continue;
+    if (!courseMatchQ(it)) continue;
+    allCnt++;
+    const key = courseSidoKey(it);
+    for (const gid in COURSE_SIDO_GROUPS) {
+      if (COURSE_SIDO_GROUPS[gid].indexOf(key) >= 0) cnt[gid] = (cnt[gid] || 0) + 1;
+    }
+    if (key === '서울') {
+      const gu = it.gu || '';
+      if (COURSE_SEOUL_GU.indexOf(gu) >= 0) guCnt[gu] = (guCnt[gu] || 0) + 1;
+      else guCnt['기타'] = (guCnt['기타'] || 0) + 1;
+    }
+  }
+  document.getElementById('courseSidoStrip').innerHTML = COURSE_SIDO_OPTS.map(([k, label]) => {
+    const n = k === 'all' ? allCnt : (k === 'near' ? 0 : (cnt[k] || 0));
+    const active = courseState.sido === k;
+    const zero = (n === 0 && !active && k !== 'near' && k !== 'all') ? ' zero' : '';
+    return `<button class="chip accent ${active ? 'active' : ''}${zero}" type="button" data-sido="${k}">${label}${k === 'near' || k === 'all' ? '' : `<span class="cnum">${n.toLocaleString()}</span>`}</button>`;
+  }).join('');
+
+  const guStrip = document.getElementById('courseGuStrip');
+  if (courseState.sido === '서울') {
+    guStrip.style.display = 'flex';
+    const list = [['all', '서울 전체']].concat(COURSE_SEOUL_GU.map(g => [g, g])).concat([['기타', '기타 지역']]);
+    guStrip.innerHTML = list.map(([k, label]) => {
+      const n = k === 'all' ? (cnt['서울'] || 0) : (guCnt[k] || 0);
+      const active = courseState.gu === k;
+      const zero = (n === 0 && !active) ? ' zero' : '';
+      return `<button class="chip ${active ? 'active' : ''}${zero}" type="button" data-gu="${k}">${label}<span class="cnum">${n.toLocaleString()}</span></button>`;
+    }).join('');
+  } else {
+    guStrip.style.display = 'none';
+    guStrip.innerHTML = '';
+  }
+}
+
+function renderCourseTabs() {
+  const cnt = { food: 0, cafe: 0, spot: 0 };
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i];
+    if (!courseBaseOK(it)) continue;
+    const k = courseKind(it);
+    if (!k) continue;
+    if (!courseInRegion(it)) continue;
+    if (!courseMatchQ(it)) continue;
+    cnt[k]++;
+  }
+  document.getElementById('courseTabs').innerHTML = COURSE_TABS.map(([k, label]) =>
+    `<button class="ct-btn ${courseState.tab === k ? 'active' : ''}" type="button" data-tab="${k}">${label}<span class="ct-n">${cnt[k].toLocaleString()}</span></button>`
+  ).join('');
+}
+
+let courseNearIds = new Set();
+
+function courseCandidates() {
+  const out = [];
+  courseNearIds = new Set();
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i];
+    if (!courseBaseOK(it)) continue;
+    if (courseKind(it) !== courseState.tab) continue;
+    if (!courseInRegion(it)) continue;
+    if (!courseMatchQ(it)) continue;
+    out.push(it);
+  }
+  // 이 지역에 가볼만한 곳이 적으면 가까운 곳(7km 이내)도 이어서 보여준다
+  if (courseState.tab === 'spot' && out.length < 8 && courseState.sido !== 'all' && courseState.sido !== 'near' && !courseState.q.trim()) {
+    const c = courseRegionCenter();
+    if (c) {
+      const have = new Set(out.map(it => it.n));
+      const extra = [];
+      for (let i = 0; i < ITEMS.length; i++) {
+        const it = ITEMS[i];
+        if (!courseBaseOK(it)) continue;
+        if (courseKind(it) !== 'spot') continue;
+        if (have.has(it.n)) continue;
+        const d = distKm(c.lat, c.lng, it.lat, it.lng);
+        if (d <= 7) extra.push([d, it]);
+      }
+      extra.sort((a, b) => a[0] - b[0]);
+      extra.slice(0, 12).forEach(pair => {
+        out.push(pair[1]);
+        courseNearIds.add(pair[1].n);
+      });
+    }
+  }
+  if (courseState.sido === 'near' && courseState.myLat !== null) {
+    out.sort((a, b) => distKm(courseState.myLat, courseState.myLng, a.lat, a.lng) - distKm(courseState.myLat, courseState.myLng, b.lat, b.lng));
+  } else if (courseState.tab === 'food' || courseState.tab === 'cafe') {
+    out.sort((a, b) => (b.rt || 0) - (a.rt || 0));
+  }
+  return out;
+}
+
+function courseItemMeta(it) {
+  const k = courseKind(it);
+  const parts = [];
+  if (k === 'spot') {
+    if (it.pt) parts.push(it.pt);
+    if (it.venue) parts.push(it.venue);
+    if (it.period) parts.push(it.period);
+    if (it.entry) parts.push(it.entry);
+  } else {
+    if (it.cat) parts.push(it.cat);
+    if (it.pr) parts.push(it.pr);
+    if (it.rt) parts.push('★' + it.rt);
+  }
+  if (courseState.myLat !== null) parts.push(fmtDist(distKm(courseState.myLat, courseState.myLng, it.lat, it.lng)) + ' 거리');
+  return parts.filter(Boolean).join(' · ');
+}
+
+function renderCourseList() {
+  const list = courseCandidates();
+  const box = document.getElementById('courseList');
+  if (!list.length) {
+    box.innerHTML = '<div class="course-empty">이 지역에 담을 곳이 없어요.<br>지역을 바꾸거나 검색어를 지워 보세요.</div>';
+    document.getElementById('courseMore').style.display = 'none';
+    return;
+  }
+  const selSet = new Set(courseState.stops);
+  const shown = list.slice(0, courseState.listLimit);
+  const note = courseNearIds.size
+    ? '<div class="course-note">이 지역 가볼만한 곳이 적어 가까운 곳(7km 이내)도 함께 보여드려요</div>'
+    : '';
+  box.innerHTML = note + shown.map(it => {
+    const sel = selSet.has(it.n);
+    const k = courseKind(it);
+    const nearMark = courseNearIds.has(it.n) ? '<span class="cd-near">근처</span>' : '';
+    return `<div class="cand ${sel ? 'sel' : ''}">
+      <div class="cd-main">
+        <div class="cd-name">${esc(it.name)}${nearMark}<span class="cat ${k === 'spot' ? 'pc' : ''}">${esc(it.cat || (k === 'spot' ? '스팟' : '음식점'))}</span></div>
+        <div class="cd-sub">${esc(it.addr || '주소 정보 없음')}</div>
+        <div class="cd-sub">${esc(courseItemMeta(it))}</div>
+      </div>
+      <button class="cd-add" type="button" data-add="${it.n}">${sel ? '✓ 선택됨' : '+ 담기'}</button>
+    </div>`;
+  }).join('');
+  const more = document.getElementById('courseMore');
+  if (list.length > courseState.listLimit) {
+    more.style.display = 'block';
+    more.textContent = `더 보기 (${(list.length - courseState.listLimit).toLocaleString()}곳 남음)`;
+  } else {
+    more.style.display = 'none';
+  }
+}
+
+function courseStopHTML(it, idx, total) {
+  const k = courseKind(it) || 'spot';
+  const label = k === 'food' ? '식당' : (k === 'cafe' ? '카페' : '가볼만한 곳');
+  const meta = courseItemMeta(it).replace(/ · [0-9.]+(m|km) 거리$/, '');
+  return `<div class="stop">
+    <div class="stop-no k-${k}">${idx + 1}</div>
+    <div class="stop-main">
+      <div class="stop-name">${esc(it.name)}<span class="cat ${k === 'spot' ? 'pc' : ''}">${label}</span></div>
+      ${meta ? `<div class="stop-sub">${esc(meta)}</div>` : ''}
+      <div class="stop-addr">${esc(it.addr || '')}</div>
+      <div class="stop-links">
+        <a href="${naverSearchUrl(it)}" target="_blank" rel="noopener">네이버지도 →</a>
+        ${kakaoUrl(it) ? `<a href="${kakaoUrl(it)}" target="_blank" rel="noopener">카카오맵 →</a>` : ''}
+      </div>
+    </div>
+    <div class="stop-tools">
+      <button type="button" data-act="up" data-no="${it.n}" ${idx === 0 ? 'disabled' : ''}>↑</button>
+      <button type="button" data-act="down" data-no="${it.n}" ${idx === total - 1 ? 'disabled' : ''}>↓</button>
+      <button type="button" class="del" data-act="del" data-no="${it.n}">✕</button>
+    </div>
+  </div>`;
+}
+
+function courseLegKm(a, b) { return distKm(a.lat, a.lng, b.lat, b.lng); }
+
+function courseLegMinutes(km) {
+  return km <= 1.2 ? Math.max(2, Math.round(km * 15)) : Math.max(6, Math.round(km * 3) + 8);
+}
+
+function courseLegHTML(a, b) {
+  const km = courseLegKm(a, b);
+  const mins = courseLegMinutes(km);
+  const walk = km <= 1.2;
+  const txt = walk
+    ? `🚶 도보 약 ${mins}분 · ${fmtDist(km)}`
+    : `🚌 대중교통·차량 약 ${mins}분 · ${fmtDist(km)}`;
+  const kakao = `https://map.kakao.com/link/by/${walk ? 'walk' : 'traffic'}/${encodeURIComponent(a.name)},${a.lat},${a.lng}/${encodeURIComponent(b.name)},${b.lat},${b.lng}`;
+  const naver = `https://map.naver.com/index.nhn?slng=${a.lng}&slat=${a.lat}&stext=${encodeURIComponent(a.name)}&elng=${b.lng}&elat=${b.lat}&etext=${encodeURIComponent(b.name)}&menu=route`;
+  return `<div class="leg2">
+    <span>${txt}</span>
+    <div class="leg-links2">
+      <a href="${kakao}" target="_blank" rel="noopener">카카오 길찾기 →</a>
+      <a href="${naver}" target="_blank" rel="noopener">네이버 길찾기 →</a>
+    </div>
+  </div>`;
+}
+
+function renderCourseRoute() {
+  const stops = courseStops();
+  const box = document.getElementById('courseStops');
+  const mapEl = document.getElementById('courseMap');
+  document.getElementById('courseRouteCount').textContent = stops.length ? `${stops.length}곳` : '';
+  if (!stops.length) {
+    mapEl.style.display = 'none';
+    box.innerHTML = '<div class="course-empty">아직 담은 곳이 없어요.<br>위 목록에서 <b>+ 담기</b>로 식당·카페·가볼만한 곳을 골라 보세요.<br>고른 순서대로 번호와 이동 시간이 붙어요.</div>';
+    return;
+  }
+  let html = '';
+  stops.forEach((it, i) => {
+    html += courseStopHTML(it, i, stops.length);
+    if (i < stops.length - 1) html += courseLegHTML(it, stops[i + 1]);
+  });
+  if (stops.length === 1) {
+    html += '<div class="course-empty" style="margin-top:6px;">한 곳 더 담으면 거리·이동 시간까지 계산해 드려요.</div>';
+  }
+  box.innerHTML = html;
+  renderCourseMap(stops);
+}
+
+let courseMap = null;
+let courseLayer = null;
+
+function renderCourseMap(stops) {
+  const el = document.getElementById('courseMap');
+  const pts = stops.filter(hasXY);
+  if (!pts.length) { el.style.display = 'none'; return; }
+  el.style.display = 'block';
+  if (!courseMap) {
+    courseMap = L.map(el, { scrollWheelZoom: false }).setView([pts[0].lat, pts[0].lng], 14);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(courseMap);
+    courseLayer = L.layerGroup().addTo(courseMap);
+  }
+  courseLayer.clearLayers();
+  const latlngs = [];
+  stops.forEach((it, i) => {
+    if (!hasXY(it)) return;
+    const k = courseKind(it) || 'spot';
+    const icon = L.divIcon({
+      className: '',
+      html: `<div class="course-pin k-${k}">${i + 1}</div>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 13]
+    });
+    L.marker([it.lat, it.lng], { icon })
+      .bindPopup(`<b>${i + 1}. ${esc(it.name)}</b><br>${esc(it.addr || '')}`)
+      .addTo(courseLayer);
+    latlngs.push([it.lat, it.lng]);
+  });
+  if (latlngs.length > 1) {
+    L.polyline(latlngs, { color: '#2563EB', weight: 4, dashArray: '8, 8', opacity: 0.9 }).addTo(courseLayer);
+    courseMap.fitBounds(latlngs, { padding: [34, 34], maxZoom: 15 });
+  } else if (latlngs.length === 1) {
+    courseMap.setView(latlngs[0], 15);
+  }
+  setTimeout(() => { if (courseMap) courseMap.invalidateSize(); }, 80);
+}
+
+function courseTotals(stops) {
+  let km = 0, mins = 0;
+  for (let i = 0; i < stops.length - 1; i++) {
+    const d = courseLegKm(stops[i], stops[i + 1]);
+    km += d;
+    mins += courseLegMinutes(d);
+  }
+  return { km, mins };
+}
+
+function renderCourseFoot() {
+  const stops = courseStops();
+  const info = document.getElementById('courseFootInfo');
+  if (!stops.length) {
+    info.innerHTML = '담은 곳 0곳<br><small>목록에서 + 담기로 골라 보세요 · ' + esc(courseRegionLabel()) + '</small>';
+    return;
+  }
+  const t = courseTotals(stops);
+  const distTxt = t.km ? fmtDist(t.km) + ' · ' : '';
+  info.innerHTML = `담은 곳 ${stops.length}곳 · 이동 약 ${t.mins}분<br><small>${distTxt}${esc(courseRegionLabel())}</small>`;
+}
+
+/* ── 담기 / 빼기 / 순서 ── */
+function toggleCourseStop(no) {
+  const i = courseState.stops.indexOf(no);
+  if (i >= 0) {
+    courseState.stops.splice(i, 1);
+    showCourseToast('코스에서 뺐어요');
+  } else {
+    if (courseState.stops.length >= 10) {
+      showCourseToast('코스는 10곳까지 담을 수 있어요');
+      return;
+    }
+    courseState.stops.push(no);
+    showCourseToast(`담았어요 · ${courseState.stops.length}곳`);
+  }
+  saveCourse();
+  renderCourseAll();
+}
+
+function moveCourseStop(no, dir) {
+  const i = courseState.stops.indexOf(no);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= courseState.stops.length) return;
+  const arr = courseState.stops;
+  const tmp = arr[i];
+  arr[i] = arr[j];
+  arr[j] = tmp;
+  saveCourse();
+  renderCourseAll();
+}
+
+/* ── 자동 추천 ── */
+function autoCourse() {
+  const pool = { food: [], cafe: [], spot: [] };
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i];
+    if (!courseBaseOK(it)) continue;
+    if (!courseInRegion(it)) continue;
+    const k = courseKind(it);
+    if (k) pool[k].push(it);
+  }
+  if (!pool.food.length && !pool.cafe.length && !pool.spot.length) {
+    showCourseToast('이 지역엔 담을 곳이 없어요. 지역을 바꿔 보세요');
+    return;
+  }
+  const pick = arr => arr.length ? arr[Math.floor(Math.random() * arr.length)] : null;
+  const nearest = (arr, ref, n) => arr
+    .filter(it => it.n !== ref.n)
+    .sort((a, b) => distKm(ref.lat, ref.lng, a.lat, a.lng) - distKm(ref.lat, ref.lng, b.lat, b.lng))
+    .slice(0, n);
+
+  const food = pick(pool.food) || pick(pool.cafe) || pick(pool.spot);
+  const seq = [food];
+  let ref = food;
+  if (pool.cafe.length) {
+    const cands = nearest(pool.cafe, ref, 5);
+    const cafe = pick(cands);
+    if (cafe) { seq.push(cafe); ref = cafe; }
+  }
+  if (pool.spot.length) {
+    const cands = nearest(pool.spot, ref, 5);
+    const spot = pick(cands);
+    if (spot) seq.push(spot);
+  }
+  courseState.stops = seq.filter(Boolean).map(it => it.n);
+  saveCourse();
+  renderCourseAll();
+  showCourseToast(`자동 추천 ${courseState.stops.length}곳을 담았어요`);
+  setTimeout(scrollToCourseRoute, 220);
+}
+
+/* ── 복사 ── */
+function copyCourse() {
+  const stops = courseStops();
+  if (!stops.length) {
+    showCourseToast('담은 곳이 아직 없어요');
+    return;
+  }
+  const lines = [`🧭 맛벌이 로드 추천 동선 · ${courseRegionLabel()}`];
+  stops.forEach((it, i) => {
+    lines.push(`${i + 1}. ${it.name} — ${it.addr || ''}`);
+    if (i < stops.length - 1) {
+      const km = courseLegKm(it, stops[i + 1]);
+      const mins = courseLegMinutes(km);
+      lines.push(`   ↳ ${km <= 1.2 ? '🚶 도보' : '🚌 대중교통'} 약 ${mins}분 (${fmtDist(km)})`);
+    }
+  });
+  const t = courseTotals(stops);
+  lines.push(`총 ${fmtDist(t.km) || '0m'} · 이동 약 ${t.mins}분`);
+  const text = lines.join('\n');
+  const fallback = () => window.prompt('아래 코스를 복사하세요:', text);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text)
+      .then(() => showCourseToast('코스를 복사했어요'))
+      .catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
+/* ── 이벤트 ── */
+document.getElementById('courseSidoStrip').addEventListener('click', e => {
+  const b = e.target.closest('[data-sido]');
+  if (!b) return;
+  const v = b.dataset.sido;
+  if (v === 'near') { pickCourseNear(); return; }
+  courseState.sido = v;
+  if (v === '서울' && courseState.gu === 'all') courseState.gu = '송파구';
+  courseState.listLimit = 40;
+  saveCourse();
+  renderCourseAll();
+});
+
+document.getElementById('courseGuStrip').addEventListener('click', e => {
+  const b = e.target.closest('[data-gu]');
+  if (!b) return;
+  courseState.gu = b.dataset.gu;
+  courseState.listLimit = 40;
+  saveCourse();
+  renderCourseAll();
+});
+
+document.getElementById('courseTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]');
+  if (!b) return;
+  courseState.tab = b.dataset.tab;
+  courseState.listLimit = 40;
+  saveCourse();
+  renderCourseAll();
+});
+
+document.getElementById('courseList').addEventListener('click', e => {
+  const b = e.target.closest('[data-add]');
+  if (!b) return;
+  toggleCourseStop(Number(b.dataset.add));
+});
+
+document.getElementById('courseStops').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const no = Number(b.dataset.no);
+  if (b.dataset.act === 'up') moveCourseStop(no, -1);
+  else if (b.dataset.act === 'down') moveCourseStop(no, 1);
+  else if (b.dataset.act === 'del') toggleCourseStop(no);
+});
+
+document.getElementById('courseMore').addEventListener('click', () => {
+  courseState.listLimit += 40;
+  renderCourseList();
+});
+
+let _courseQTimer = null;
+document.getElementById('courseQ').addEventListener('input', e => {
+  courseState.q = e.target.value;
+  courseState.listLimit = 40;
+  clearTimeout(_courseQTimer);
+  _courseQTimer = setTimeout(renderCourseAll, 140);
+});
+
+function pickCourseNear() {
+  if (!navigator.geolocation) {
+    showCourseToast('이 브라우저에서는 위치를 쓸 수 없어요');
+    return;
+  }
+  courseState.sido = 'near';
+  renderCourseAll();
+  showCourseToast('내 위치 확인 중…');
+  navigator.geolocation.getCurrentPosition(pos => {
+    courseState.myLat = pos.coords.latitude;
+    courseState.myLng = pos.coords.longitude;
+    courseState.listLimit = 40;
+    saveCourse();
+    renderCourseAll();
+  }, () => {
+    showCourseToast('위치 권한이 필요해요. 서울·송파구로 돌아갑니다');
+    courseState.sido = '서울';
+    courseState.gu = '송파구';
+    renderCourseAll();
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+window.addEventListener('resize', () => { if (courseMap) courseMap.invalidateSize(); });
+
+loadCourse();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
