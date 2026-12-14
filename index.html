@@ -631,8 +631,6 @@
       <button class="mini-pill" data-mode="unvisited" type="button">안 가본 곳</button>
       <button class="mini-pill" data-mode="visited" type="button">가본 곳</button>
       <button class="mini-pill" data-mode="tag:회식·미팅" type="button">🤝 회식·미팅</button>
-      <button class="mini-pill" data-mode="tag:한식·고기" type="button">🥩 한식·고기</button>
-      <button class="mini-pill" data-mode="tag:중식·서양식" type="button">🥟 중식·서양식</button>
       <button class="mini-pill" data-mode="notice" type="button">폐업·이전 주의</button>
     </div>
   </div>
@@ -900,7 +898,7 @@ function cardHTML(it) {
   if (isPlace(it)) return placeCardHTML(it);
   const v = isVisited(it.n);
   const ntcBadge = it.ntc ? `<span class="badge-warn">${esc(it.ntc)}</span>` : '';
-  const tagBadges = (it.tags || []).map(t => `<span class="badge-tag">${esc(t)}</span>`).join('');
+  const tagBadges = (it.tags || []).filter(t => t !== '한식·고기' && t !== '중식·서양식').map(t => `<span class="badge-tag">${esc(t)}</span>`).join('');
   const lbls = (it.lbl || []).map(l => `<span class="badge-lbl">${esc(l)}</span>`).join('');
   const distBadge = (state.sortNear && state.myLat !== null && hasXY(it))
     ? `<span class="dist">${fmtDist(distKm(state.myLat, state.myLng, it.lat, it.lng))}</span>` : '';
