@@ -967,7 +967,6 @@
   .hours-badge.h-dayoff { background: var(--chip); color: var(--muted); }
   .hours-badge.h-unknown, .hours-badge.h-none { font-weight: 600; }
   .hours-today { font-weight: 600; color: var(--ink); opacity: .8; }
-  .hours-verify { margin-left: auto; color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; }
   .hours-sub { font-size: 10.5px; color: var(--muted); margin-top: -3px; line-height: 1.35; }
   .quick-toggles { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .mini-pill.open-pill.active { background: var(--green-soft); color: var(--green); border-color: var(--green); }
@@ -1550,23 +1549,21 @@ function hoursRowHTML(it) {
     return `<div class="hours-row">
       <span class="hours-badge h-${hs.status}">${esc(hs.badge)}</span>
       <span class="hours-today">${esc(hs.todayText)}${hs.nextText ? ` · ${esc(hs.nextText)}` : ''}</span>
-      <a class="hours-verify" href="${esc(naverSearchUrl(it))}" target="_blank" rel="noopener">네이버 실시간 확인 →</a>
     </div>
     <div class="hours-sub">※ ${bits.join(' · ')}</div>`;
   }
   if (typeof it.hours === 'string' && it.hours.trim()) return ''; // 레거시 문자열은 기존 표시 그대로
   return `<div class="hours-row">
     <span class="hours-badge h-none">🕒 운영시간 미등록</span>
-    <a class="hours-verify" href="${esc(naverSearchUrl(it))}" target="_blank" rel="noopener">네이버에서 시간 확인 →</a>
   </div>`;
 }
 function hoursPopupHTML(it) {
   if (hasStructuredHours(it)) {
     const hs = computeHoursStatus(it);
-    return `<div style="font-size:11.5px;margin-top:3px;line-height:1.5;"><span class="hours-badge h-${hs.status}">${esc(hs.badge)}</span> <span style="color:#666;">${esc(hs.todayText)}</span><br><a href="${esc(naverSearchUrl(it))}" target="_blank" rel="noopener" style="color:#C84B31;font-weight:700;text-decoration:none;">네이버 실시간 확인 →</a></div>`;
+    return `<div style="font-size:11.5px;margin-top:3px;line-height:1.5;"><span class="hours-badge h-${hs.status}">${esc(hs.badge)}</span> <span style="color:#666;">${esc(hs.todayText)}</span></div>`;
   }
   if (typeof it.hours === 'string' && it.hours.trim()) return '';
-  return `<div style="font-size:11px;color:#888;margin-top:3px;line-height:1.5;"><span class="hours-badge h-none">🕒 운영시간 미등록</span> <a href="${esc(naverSearchUrl(it))}" target="_blank" rel="noopener" style="color:#C84B31;font-weight:700;text-decoration:none;">시간 확인 →</a></div>`;
+  return `<div style="font-size:11px;color:#888;margin-top:3px;line-height:1.5;"><span class="hours-badge h-none">🕒 운영시간 미등록</span></div>`;
 }
 function hoursRegisteredCount() {
   let c = 0;
