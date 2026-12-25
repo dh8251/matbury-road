@@ -941,10 +941,185 @@
     .course-route { grid-column: 2; grid-row: 1; position: sticky; top: 8px; }
     #courseMap { height: 300px; }
   }
+  /* ── 🕒 운영시간 배지 · 📌 꼭 가볼 곳 · 📤 지역 골라 공유 ── */
+  .hours-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .hours-badge {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--chip);
+    color: var(--muted);
+  }
+  .hours-badge.h-open { background: var(--green-soft); color: var(--green); }
+  .hours-badge.h-break { background: var(--warn-soft); color: var(--warn); }
+  .hours-badge.h-closed, .hours-badge.h-before { background: var(--accent-soft); color: var(--accent); }
+  .hours-badge.h-dayoff { background: var(--chip); color: var(--muted); }
+  .hours-badge.h-unknown, .hours-badge.h-none { font-weight: 600; }
+  .hours-today { font-weight: 600; color: var(--ink); opacity: .8; }
+  .hours-verify { margin-left: auto; color: var(--accent); font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .hours-sub { font-size: 10.5px; color: var(--muted); margin-top: -3px; line-height: 1.35; }
+  .quick-toggles { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .mini-pill.open-pill.active { background: var(--green-soft); color: var(--green); border-color: var(--green); }
+  .mini-pill.wish-pill.active { background: var(--warn-soft); color: var(--warn); border-color: #FCD34D; }
+  .mini-pill.zero-reg { opacity: .55; }
+  .hours-hint { font-size: 11px; color: var(--muted); background: var(--chip); padding: 3px 8px; border-radius: 999px; }
+  .btn-wish, .pop-wish, .cd-wish, .stop-wish {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    line-height: 1.3;
+  }
+  .btn-wish.on, .pop-wish.on, .cd-wish.on, .stop-wish.on {
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-color: #FCD34D;
+    font-weight: 800;
+  }
+  .cd-wish { margin-top: 4px; font-size: 11px; padding: 3px 8px; }
+  .stop-links .stop-wish { font-size: 11.5px; font-weight: 700; padding: 2px 8px; }
+  .share-btn { border-color: var(--green); color: var(--green); }
+  .share-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    background: var(--accent-soft);
+    border: 1.5px solid var(--accent);
+    border-radius: 14px;
+    padding: 11px 13px;
+    margin-bottom: 12px;
+  }
+  .share-banner.show { display: flex; }
+  .sb-title { font-size: 14px; font-weight: 800; color: var(--accent); word-break: keep-all; }
+  .sb-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; word-break: keep-all; }
+  .sb-exit {
+    border: 1.5px solid var(--accent);
+    background: var(--card);
+    color: var(--accent);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 12.5px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .share-body { max-height: 62vh; overflow-y: auto; padding-right: 2px; }
+  .share-title { font-size: 17px; font-weight: 800; }
+  .share-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .share-sec { margin-bottom: 12px; }
+  .share-lbl { font-size: 12.5px; font-weight: 800; margin-bottom: 6px; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .share-lbl span { font-weight: 500; font-size: 11px; color: var(--muted); }
+  .share-chips { display: flex; flex-wrap: wrap; gap: 6px; max-height: 138px; overflow-y: auto; padding: 2px 0; }
+  .share-chip {
+    border: 1px solid var(--line);
+    background: var(--chip);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .share-chip .cnum { font-size: 10px; opacity: .55; margin-left: 3px; }
+  .share-chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .share-chip.on .cnum { opacity: .85; }
+  .share-hint { font-size: 12px; color: var(--muted); padding: 3px 0; }
+  .share-kindrow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .share-kindrow select {
+    flex: 1 1 140px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 13px;
+    min-width: 0;
+  }
+  .share-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--warn-soft);
+    color: var(--warn);
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin: 4px 0 8px;
+    cursor: pointer;
+  }
+  .share-check input { width: 16px; height: 16px; accent-color: var(--accent); flex: 0 0 auto; }
+  .share-check small { font-weight: 600; font-size: 11px; opacity: .8; }
+  .share-preview { font-size: 13px; font-weight: 800; margin: 8px 0 6px; word-break: keep-all; }
+  .share-url input {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    background: var(--chip);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 11.5px;
+    font-family: inherit;
+  }
+  .share-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; position: sticky; bottom: 0; background: var(--card); padding: 8px 0 2px; }
+  .share-primary {
+    flex: 1 1 100%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 14px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .share-secondary {
+    flex: 1 1 auto;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="share-banner" id="shareBanner" role="status">
+    <div>
+      <div class="sb-title" id="shareBannerTitle"></div>
+      <div class="sb-sub" id="shareBannerSub"></div>
+    </div>
+    <button class="sb-exit" id="shareExit" type="button">전체 아카이브 보기</button>
+  </div>
   <header>
     <div class="hdr-top">
       <span class="byline">by 김도형 (dh8251@naver.com) · 2026.12.14</span><a href="admin.html" class="byline" style="text-decoration:none;margin-left:8px;opacity:0.75;">⚙️ 관리</a>
@@ -958,6 +1133,7 @@
       <div class="hdr-btns">
         <button class="near-btn" id="nearBtn" type="button">📍 내 근처 가까운 순</button>
         <button class="pick-btn" id="pickBtn" type="button">🎲 오늘 뭐 먹지?</button>
+        <button class="near-btn share-btn" id="shareBtn" type="button">📤 지역 골라 공유</button>
       </div>
     </div>
   </header>
@@ -987,6 +1163,11 @@
       <button class="mini-pill" data-mode="tag:📺 전현무계획" type="button">📺 전현무계획</button>
       <button class="mini-pill" data-mode="tag:🟣 뽈레" type="button">🟣 뽈레</button>
       <button class="mini-pill" data-mode="notice" type="button">폐업·이전 주의</button>
+    </div>
+    <div class="quick-toggles" id="quickToggles">
+      <button class="mini-pill open-pill" id="openNowBtn" type="button">🟢 지금 영업 중만</button>
+      <button class="mini-pill wish-pill" id="wishOnlyBtn" type="button">📌 꼭 가볼 곳만 (0)</button>
+      <span class="hours-hint" id="hoursHint" style="display:none;"></span>
     </div>
   </div>
 
@@ -1048,6 +1229,43 @@
     <iframe id="mFrame" style="width:100%;height:240px;border:0;border-radius:12px;background:var(--chip);" src="about:blank"></iframe>
     <div style="margin-top:10px;display:flex;justify-content:flex-end;">
       <a class="map-link" id="mNaver" href="#">네이버지도에서 열기 →</a>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="shareModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shareTitle">
+    <div class="modal-hdr">
+      <div>
+        <div class="share-title" id="shareTitle">📤 지역 골라 공유</div>
+        <div class="share-sub">보여줄 지역과 조건을 고르면 공유 링크가 만들어져요</div>
+      </div>
+      <button class="close-btn" id="shareClose" type="button">닫기</button>
+    </div>
+    <div class="share-body">
+      <div class="share-sec">
+        <div class="share-lbl">📍 시·도 <span>여러 개 선택 가능</span></div>
+        <div class="share-chips" id="shareSido"></div>
+      </div>
+      <div class="share-sec" id="shareGuSec">
+        <div class="share-lbl">🏙️ 구·시 <span>선택한 시·도의 구·시 · 여러 개 선택 가능</span></div>
+        <div class="share-chips" id="shareGu"></div>
+      </div>
+      <div class="share-sec">
+        <div class="share-lbl">🍽️ 업종</div>
+        <div class="share-kindrow">
+          <select id="shareKind" aria-label="대분류 선택"></select>
+          <select id="shareCat" aria-label="업종 선택"></select>
+        </div>
+      </div>
+      <label class="share-check"><input type="checkbox" id="shareWishOnly" /> 📌 내가 체크한 꼭 가볼 곳만 <small id="shareWishCount"></small></label>
+      <div class="share-preview" id="sharePreview">선택된 조건: 전체 · 0곳</div>
+      <div class="share-url"><input id="shareUrl" type="text" readonly aria-label="공유 링크" /></div>
+      <div class="share-actions">
+        <button class="share-primary" id="shareCopy" type="button">공유 링크 복사</button>
+        <button class="share-secondary" id="sharePreviewBtn" type="button">미리보기 열기</button>
+        <button class="share-secondary" id="shareNativeBtn" type="button" style="display:none;">📲 공유하기</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1128,6 +1346,315 @@ function isSecret(no) { return SECRET_SET.has(no); }
 function isBad(no) { return BAD_SET.has(no); }
 function isHidden(no) { return isDeleted(no) || isSecret(no) || isBad(no); }
 
+/* ═════════════ 📌 꼭 가고 싶은 곳 (admin.html의 matbury_wish_v1 저장 키를 그대로 공유) ═════════════ */
+const WISH_KEY = 'matbury_wish_v1';
+let wishSet = new Set();
+try { wishSet = new Set((JSON.parse(localStorage.getItem(WISH_KEY) || '[]') || []).map(Number)); } catch (e) { wishSet = new Set(); }
+function isWish(no) { return wishSet.has(Number(no)); }
+function saveWishSet() { try { localStorage.setItem(WISH_KEY, JSON.stringify([...wishSet])); } catch (e) {} }
+function visibleWishCount() {
+  let c = 0;
+  wishSet.forEach(n => { if (ITEM_MAP[n] && !isHidden(n)) c++; });
+  return c;
+}
+function wishBtnHTML(it, cls) {
+  const on = isWish(it.n);
+  return `<button class="${cls || 'btn-wish'}${on ? ' on' : ''}" type="button" data-wish-no="${it.n}" onclick="toggleWish(${it.n})">${on ? '📌 꼭 가볼 곳' : '📌 꼭 가고 싶음'}</button>`;
+}
+
+/* ═════════════ 🕒 운영시간 판별 공통 헬퍼 ═════════════
+   item.hours 스키마(선택 필드 · 없으면 '운영시간 미등록'으로 표시 · 가짜 데이터 금지):
+   hours: {
+     mon: [["11:00","22:00"]],                    // 또는 "휴무" / [["11:00","15:00"],["17:00","22:00"]]
+     tue: ..., wed: ..., thu: ..., fri: ..., sat: ..., sun: ...,
+     break: ["15:00","17:00"],                     // 선택: 공통 브레이크타임
+     note: "공휴일 휴무 변동 가능",                 // 선택
+     updated: "2026-12-25"                         // 선택
+   }
+   ※ 기존 라이프·스팟의 문자열 hours("화~일 10:00~18:00")는 구조화 데이터가 아니므로 그대로 텍스트 표시 */
+const HOURS_DAYS = ['sun','mon','tue','wed','thu','fri','sat'];
+const HOURS_DAY_KO = ['일','월','화','수','목','금','토'];
+
+function hasStructuredHours(it) {
+  return !!(it && it.hours && typeof it.hours === 'object' && !Array.isArray(it.hours));
+}
+function hmToMin(s) {
+  if (typeof s !== 'string') return null;
+  const m = s.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return null;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+function minToHM(v) {
+  const x = ((v % 1440) + 1440) % 1440;
+  return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+}
+function hoursEndLabel(c) {
+  if (c === 1440) return '24:00';
+  if (c > 1440) return '익일 ' + minToHM(c);
+  return minToHM(c);
+}
+function parseHourRanges(v) {
+  // null = 정보 없음 / [] = 휴무 / [[openMin, closeMin], ...] (자정 넘김은 close에 +1440)
+  if (v === undefined || v === null) return null;
+  if (typeof v === 'string') {
+    if (/휴무|휴관|정기휴일|closed/i.test(v)) return [];
+    const ranges = [];
+    const re = /(\d{1,2}:\d{2})\s*[~\-–]\s*(\d{1,2}:\d{2})/g;
+    let m;
+    while ((m = re.exec(v))) {
+      const o = hmToMin(m[1]), c = hmToMin(m[2]);
+      if (o !== null && c !== null) ranges.push([o, c <= o ? c + 1440 : c]);
+    }
+    return ranges.length ? ranges : null;
+  }
+  if (Array.isArray(v)) {
+    if (!v.length) return [];
+    if (typeof v[0] === 'string') {
+      // ["11:00","22:00"] 형태 한 구간
+      if (v.length >= 2) {
+        const o = hmToMin(v[0]), c = hmToMin(v[1]);
+        if (o !== null && c !== null) return [[o, c <= o ? c + 1440 : c]];
+      }
+      return null;
+    }
+    const ranges = [];
+    for (const pair of v) {
+      if (!Array.isArray(pair) || pair.length < 2) continue;
+      const o = hmToMin(pair[0]), c = hmToMin(pair[1]);
+      if (o === null || c === null) continue;
+      ranges.push([o, c <= o ? c + 1440 : c]);
+    }
+    return ranges.length ? ranges : null;
+  }
+  return null;
+}
+function hoursBreakRanges(hours) {
+  if (!hours || !hours.break) return [];
+  const r = parseHourRanges(hours.break);
+  return r || [];
+}
+function hoursDayRanges(hours, dayIdx) {
+  return parseHourRanges(hours[HOURS_DAYS[dayIdx]]);
+}
+function hoursIntervals(hours, dayIdx) {
+  // 그 날의 영업 구간. break 필드가 있으면 해당 구간을 잘라 브레이크타임을 자동 계산
+  let ranges = hoursDayRanges(hours, dayIdx);
+  if (ranges === null) return null;
+  if (!ranges.length) return [];
+  const br = hoursBreakRanges(hours);
+  if (br.length) {
+    let out = ranges;
+    for (const [bo, bc] of br) {
+      const next = [];
+      for (const [o, c] of out) {
+        if (bc <= o || bo >= c) { next.push([o, c]); continue; }
+        if (bo > o) next.push([o, Math.min(bo, c)]);
+        if (bc < c) next.push([Math.max(bc, o), c]);
+      }
+      out = next.filter(r => r[1] > r[0]);
+    }
+    ranges = out;
+  }
+  return ranges.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+function nextOpenInfo(hours, fromDay) {
+  for (let add = 1; add <= 7; add++) {
+    const d = (fromDay + add) % 7;
+    const r = hoursIntervals(hours, d);
+    if (r && r.length) {
+      const firstOpen = r[0][0];
+      const label = (add === 1 ? '내일 ' : HOURS_DAY_KO[d] + '요일 ') + minToHM(firstOpen);
+      return { add, day: d, open: firstOpen, label };
+    }
+  }
+  return null;
+}
+function hoursTodayText(hours, dayIdx) {
+  const r = hoursIntervals(hours, dayIdx);
+  if (r === null) return '오늘 운영시간 미등록';
+  if (!r.length) return '오늘 휴무';
+  return '오늘 ' + r.map(([o, c]) => minToHM(o) + '–' + hoursEndLabel(c)).join(' · ');
+}
+function computeHoursStatus(it, now) {
+  now = now || new Date();
+  if (!hasStructuredHours(it)) {
+    return { registered: false, status: 'none', icon: '🕒', badge: '운영시간 미등록', todayText: '' };
+  }
+  const hours = it.hours;
+  const day = now.getDay();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const base = {
+    registered: true,
+    note: (typeof hours.note === 'string' ? hours.note : ''),
+    updated: (typeof hours.updated === 'string' ? hours.updated : '')
+  };
+  const today = hoursIntervals(hours, day);
+  const todayText = hoursTodayText(hours, day);
+  // 1) 전날 자정 넘어 영업 중인 구간 확인
+  const prev = hoursIntervals(hours, (day + 6) % 7);
+  if (prev && prev.length) {
+    for (const [o, c] of prev) {
+      if (o < c && c > 1440 && nowMin < c - 1440) {
+        return Object.assign(base, {
+          status: 'open', icon: '🟢',
+          badge: '🟢 영업 중 · ~' + hoursEndLabel(c),
+          until: hoursEndLabel(c), todayText
+        });
+      }
+    }
+  }
+  if (today === null) {
+    return Object.assign(base, { status: 'unknown', icon: '⚪', badge: '⚪ 오늘 운영시간 정보 없음', todayText });
+  }
+  if (!today.length) {
+    const nxt = nextOpenInfo(hours, day);
+    return Object.assign(base, {
+      status: 'dayoff', icon: '⚪', badge: '⚪ 정기휴무', todayText,
+      next: nxt, nextText: nxt ? '다음 영업 ' + nxt.label : ''
+    });
+  }
+  for (let i = 0; i < today.length; i++) {
+    const [o, c] = today[i];
+    if (nowMin < o) {
+      if (i === 0) {
+        return Object.assign(base, {
+          status: 'before', icon: '🔴', badge: '🔴 영업 전 · ' + minToHM(o) + ' 오픈', todayText
+        });
+      }
+      return Object.assign(base, {
+        status: 'break', icon: '🟡', badge: '🟡 브레이크타임 · ' + minToHM(o) + ' 재개',
+        resume: minToHM(o), todayText
+      });
+    }
+    if (nowMin >= o && nowMin < c) {
+      return Object.assign(base, {
+        status: 'open', icon: '🟢', badge: '🟢 영업 중 · ~' + hoursEndLabel(c),
+        until: hoursEndLabel(c), todayText
+      });
+    }
+  }
+  const nxt = nextOpenInfo(hours, day);
+  return Object.assign(base, {
+    status: 'closed', icon: '🔴',
+    badge: '🔴 영업 종료' + (nxt ? ' · ' + nxt.label : ''),
+    next: nxt, nextText: nxt ? '다음 영업 ' + nxt.label : '', todayText
+  });
+}
+function hoursRowHTML(it) {
+  if (hasStructuredHours(it)) {
+    const hs = computeHoursStatus(it);
+    const bits = [];
+    if (hs.note) bits.push(esc(hs.note));
+    bits.push('임시휴무·공휴일 변동 가능');
+    if (hs.updated) bits.push('기준 ' + esc(hs.updated));
+    return `<div class="hours-row">
+      <span class="hours-badge h-${hs.status}">${esc(hs.badge)}</span>
+      <span class="hours-today">${esc(hs.todayText)}${hs.nextText ? ` · ${esc(hs.nextText)}` : ''}</span>
+      <a class="hours-verify" href="${esc(naverSearchUrl(it))}" target="_blank" rel="noopener">네이버 실시간 확인 →</a>
+    </div>
+    <div class="hours-sub">※ ${bits.join(' · ')}</div>`;
+  }
+  if (typeof it.hours === 'string' && it.hours.trim()) return ''; // 레거시 문자열은 기존 표시 그대로
+  return `<div class="hours-row">
+    <span class="hours-badge h-none">🕒 운영시간 미등록</span>
+    <a class="hours-verify" href="${esc(naverSearchUrl(it))}" target="_blank" rel="noopener">네이버에서 시간 확인 →</a>
+  </div>`;
+}
+function hoursPopupHTML(it) {
+  if (hasStructuredHours(it)) {
+    const hs = computeHoursStatus(it);
+    return `<div style="font-size:11.5px;margin-top:3px;line-height:1.5;"><span class="hours-badge h-${hs.status}">${esc(hs.badge)}</span> <span style="color:#666;">${esc(hs.todayText)}</span><br><a href="${esc(naverSearchUrl(it))}" target="_blank" rel="noopener" style="color:#C84B31;font-weight:700;text-decoration:none;">네이버 실시간 확인 →</a></div>`;
+  }
+  if (typeof it.hours === 'string' && it.hours.trim()) return '';
+  return `<div style="font-size:11px;color:#888;margin-top:3px;line-height:1.5;"><span class="hours-badge h-none">🕒 운영시간 미등록</span> <a href="${esc(naverSearchUrl(it))}" target="_blank" rel="noopener" style="color:#C84B31;font-weight:700;text-decoration:none;">시간 확인 →</a></div>`;
+}
+function hoursRegisteredCount() {
+  let c = 0;
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i];
+    if (!isHidden(it.n) && hasStructuredHours(it)) c++;
+  }
+  return c;
+}
+function hoursOpenNowCount() {
+  let c = 0;
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i];
+    if (!isHidden(it.n) && hasStructuredHours(it) && computeHoursStatus(it).status === 'open') c++;
+  }
+  return c;
+}
+function updateQuickWishBtn() {
+  const btn = document.getElementById('wishOnlyBtn');
+  if (!btn) return;
+  btn.textContent = `📌 꼭 가볼 곳만 (${visibleWishCount().toLocaleString()})`;
+  btn.classList.toggle('active', !!state.wishOnly);
+}
+function renderQuickToggles() {
+  const openBtn = document.getElementById('openNowBtn');
+  const hint = document.getElementById('hoursHint');
+  if (!openBtn) return;
+  const reg = hoursRegisteredCount();
+  if (reg === 0) {
+    state.openNow = false;
+    openBtn.classList.remove('active');
+    openBtn.classList.add('zero-reg');
+    openBtn.textContent = '🟢 지금 영업 중만';
+    if (hint) { hint.style.display = 'inline-block'; hint.textContent = '영업시간 순차 반영 중'; }
+  } else {
+    openBtn.classList.remove('zero-reg');
+    const n = hoursOpenNowCount();
+    openBtn.textContent = `🟢 지금 영업 중만 (${n.toLocaleString()})`;
+    openBtn.classList.toggle('active', !!state.openNow);
+    if (hint) hint.style.display = 'none';
+  }
+  updateQuickWishBtn();
+}
+function toggleWish(no) {
+  no = Number(no);
+  if (!Number.isFinite(no)) return;
+  if (wishSet.has(no)) { wishSet.delete(no); showCourseToast('꼭 가볼 곳에서 뺐어요'); }
+  else { wishSet.add(no); showCourseToast('📌 꼭 가볼 곳에 담았어요'); }
+  saveWishSet();
+  refreshWishUI(no);
+}
+function refreshWishUI(changedNo) {
+  document.querySelectorAll('[data-wish-no]').forEach(el => {
+    const n = Number(el.getAttribute('data-wish-no'));
+    const on = isWish(n);
+    el.classList.toggle('on', on);
+    el.textContent = on ? '📌 꼭 가볼 곳' : '📌 꼭 가고 싶음';
+  });
+  updateQuickWishBtn();
+  const modal = document.getElementById('shareModal');
+  if (modal && modal.classList.contains('open')) renderShareModal();
+  const filtering = state.wishOnly || (shareState.active && shareState.wishOnly);
+  if (changedNo !== undefined && filtering) {
+    renderStrips();
+    render();
+  }
+  if (viewMode === 'course' && changedNo !== undefined) {
+    renderCourseList();
+    renderCourseRoute();
+  }
+}
+function syncWishFromStorage() {
+  try {
+    const next = new Set((JSON.parse(localStorage.getItem(WISH_KEY) || '[]') || []).map(Number));
+    let same = next.size === wishSet.size;
+    if (same) next.forEach(n => { if (!wishSet.has(n)) same = false; });
+    if (same) return;
+    wishSet = next;
+    refreshWishUI();
+    renderStrips();
+    render();
+    if (viewMode === 'course') renderCourseAll();
+  } catch (e) {}
+}
+window.addEventListener('storage', e => { if (e.key === WISH_KEY) syncWishFromStorage(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncWishFromStorage(); });
+window.addEventListener('pageshow', e => { if (e.persisted) syncWishFromStorage(); });
+
 let state = {
   region: 'all',
   kind: 'all',
@@ -1137,7 +1664,9 @@ let state = {
   limit: 60,
   myLat: null,
   myLng: null,
-  sortNear: false
+  sortNear: false,
+  wishOnly: false,
+  openNow: false
 };
 
 function isPlace(it) { return !!it && it.k === 'p'; }
@@ -1255,6 +1784,9 @@ function getFiltered() {
   const q = state.q.trim().toLowerCase();
   let list = ITEMS.filter(it => {
     if (isHidden(it.n)) return false;
+    if (!matchesShare(it)) return false;
+    if (state.wishOnly && !isWish(it.n)) return false;
+    if (state.openNow && computeHoursStatus(it).status !== 'open') return false;
     if (!matchKind(it, state.kind)) return false;
     if (!matchRegion(it, state.region)) return false;
     if (!matchCat(it, state.kind, state.cat)) return false;
@@ -1336,9 +1868,11 @@ function cardHTML(it) {
         <div class="right-tags">${distBadge}${it.pr ? `<span class="price">${esc(it.pr)}</span>` : ''}<span class="cat">${esc(it.cat || '기타')}</span></div>
       </div>
       <div class="addr">${esc(it.addr || '주소 정보 없음')}</div>
+      ${hoursRowHTML(it)}
       ${(ntcBadge || polleBadge || tagBadges || lbls || it.memo) ? `<div class="badges">${ntcBadge}${polleBadge}${tagBadges}${lbls}${it.memo ? `<span class="badge-lbl">📝 ${esc(it.memo)}</span>` : ''}</div>` : ''}
       <div class="actions">
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${wishBtnHTML(it)}
           ${v ? `<span class="stamp-visited">🐾 맛벌이 클리어</span>` : ''}
           ${isMeeting(it.n) ? `<span class="stamp-meeting">🤝 회식·미팅</span>` : ''}
         </div>
@@ -1357,7 +1891,7 @@ function placeCardHTML(it) {
     ? `<span class="dist">${fmtDist(distKm(state.myLat, state.myLng, it.lat, it.lng))}</span>` : '';
   const meta = [];
   if (it.period) meta.push(`<span>🗓 ${esc(it.period)}</span>`);
-  if (it.hours) meta.push(`<span>🕒 ${esc(it.hours)}</span>`);
+  if (typeof it.hours === 'string' && it.hours.trim()) meta.push(`<span>🕒 ${esc(it.hours)}</span>`);
   if (it.entry) meta.push(`<span>🎟 ${esc(it.entry)}</span>`);
   const pinBtn = hasXY(it) ? `<a class="btn-pin" style="text-decoration:none;" href="${kakaoUrl(it)}" target="_blank" rel="noopener">🗺️ 카카오맵</a>` : '';
   const srcBtn = (it.src && it.src.indexOf('map.naver.com') < 0)
@@ -1369,10 +1903,12 @@ function placeCardHTML(it) {
         <div class="right-tags">${distBadge}<span class="cat pc">${esc(it.cat)}</span></div>
       </div>
       <div class="addr">${it.venue ? `<b class="venue">${esc(it.venue)}</b> · ` : ''}${esc(it.addr || '주소 정보 없음')}</div>
+      ${hoursRowHTML(it)}
       ${it.ntc || meta.length ? `<div class="pmeta">${it.ntc ? `<span class="badge-warn">${esc(it.ntc)}</span>` : ''}${meta.join('')}</div>` : ''}
       ${it.desc ? `<div class="pdesc">${esc(it.desc)}</div>` : ''}
       <div class="actions">
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          ${wishBtnHTML(it)}
           ${v ? `<span class="stamp-visited">🐾 맛벌이 클리어</span>` : ''}
         </div>
         <div class="act-right">
@@ -1392,6 +1928,9 @@ function stripBaseItems() {
   for (let i = 0; i < ITEMS.length; i++) {
     const it = ITEMS[i];
     if (isHidden(it.n)) continue;
+    if (!matchesShare(it)) continue;
+    if (state.wishOnly && !isWish(it.n)) continue;
+    if (state.openNow && computeHoursStatus(it).status !== 'open') continue;
     if (q && !haystack(it).includes(q)) continue;
     base.push(it);
   }
@@ -1548,7 +2087,7 @@ function setView(mode) {
     if (state.myLat === null) locateOnMap(true);
   }
   if (mode === 'course') {
-    syncCourseRegionFromMain();
+    if (shareState.active) syncCourseForShare(); else syncCourseRegionFromMain();
     courseState.listLimit = 40;
     renderCourseAll();
     setTimeout(() => { if (courseMap) courseMap.invalidateSize(); }, 140);
@@ -1592,7 +2131,7 @@ function renderMap() {
     });
     let line2 = '';
     if (isPlace(it)) {
-      line2 = [it.period, it.hours].filter(Boolean).map(esc).join(' · ');
+      line2 = [it.period, typeof it.hours === 'string' ? it.hours : ''].filter(Boolean).map(esc).join(' · ');
     } else {
       line2 = (it.pr ? `<span style="color:#8A5A00;font-weight:700;">${esc(it.pr)}</span>` : '') +
         (it.rt ? `<span style="color:#6F685F;">${it.pr ? ' · ' : ''}★${it.rt}</span>` : '');
@@ -1604,9 +2143,13 @@ function renderMap() {
         <div style="font-weight:800;font-size:13.5px;">${esc(it.name)}</div>
         <div style="color:#666;font-size:11.5px;">${esc(isPlace(it) ? (it.cat + (it.venue ? ' · ' + it.venue : '')) : (it.cat || ''))}</div>
         ${line2 ? `<div style="font-size:11.5px;margin-top:2px;">${line2}</div>` : ''}
+        ${hoursPopupHTML(it)}
         <div style="display:flex;gap:10px;margin-top:6px;font-size:12px;font-weight:700;">
           <a href="${navUrl}" target="_blank" rel="noopener" style="color:#C84B31;text-decoration:none;">네이버지도 →</a>
           <a href="${kko}" target="_blank" rel="noopener" style="color:#2F6E49;text-decoration:none;">카카오맵 →</a>
+        </div>
+        <div style="margin-top:6px;">
+          <button type="button" class="pop-wish ${isWish(it.n) ? 'on' : ''}" data-wish-no="${it.n}" onclick="toggleWish(${it.n})">${isWish(it.n) ? '📌 꼭 가볼 곳' : '📌 꼭 가고 싶음'}</button>
         </div>
       </div>
     `);
@@ -1623,6 +2166,8 @@ function renderMap() {
 }
 
 function render() {
+  renderQuickToggles();
+  renderShareBanner();
   if (viewMode === 'map' && !window.__skipMapRender) { renderMap(); }
   const list = getFiltered();
   const shown = list.slice(0, state.limit);
@@ -1695,7 +2240,7 @@ document.getElementById('q').addEventListener('search', e => {
 document.getElementById('modePills').addEventListener('click', e => {
   const btn = e.target.closest('.mini-pill');
   if (!btn) return;
-  document.querySelectorAll('.mini-pill').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('#modePills .mini-pill').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   state.mode = btn.dataset.mode;
   state.limit = 60;
@@ -1747,6 +2292,387 @@ document.getElementById('pickBtn').addEventListener('click', () => {
   const el = document.getElementById('archiveSub');
   if (el) el.textContent = `맛집 ${food.toLocaleString()} · 라이프·스팟 ${place.toLocaleString()} · 여행 ${travel.toLocaleString()} · 총 ${total.toLocaleString()}곳 아카이브`;
 })();
+
+/* ═════════════ 📤 지역 골라 공유 ═════════════ */
+const SHARE_VERSION = '31';
+let shareState = { active: false, sido: [], gu: [], dong: [], kind: 'all', cat: 'all', wishOnly: false, wishSet: new Set() };
+let shareUI = { sido: new Set(), gu: new Set(), kind: 'all', cat: 'all', wishOnly: false };
+let shareIndex = { sido: new Map(), gu: new Map() };
+let preShareCourse = null;
+
+const SIDO_SHORT = {
+  '서울특별시': '서울', '부산광역시': '부산', '대구광역시': '대구', '인천광역시': '인천',
+  '광주광역시': '광주', '대전광역시': '대전', '울산광역시': '울산', '세종특별자치시': '세종',
+  '경기도': '경기', '강원특별자치도': '강원', '충청북도': '충북', '충청남도': '충남',
+  '전북특별자치도': '전북', '전라남도': '전남', '경상북도': '경북', '경상남도': '경남',
+  '제주특별자치도': '제주'
+};
+const GJ_GU = ['서구', '북구', '광산구', '동구', '남구'];
+
+function canonSido(it) {
+  let s = String((it && it.sido) || '').trim();
+  const gu = (it && it.gu) || '';
+  if (!s) {
+    const a = String((it && it.addr) || '');
+    if (a.indexOf('서울') === 0) return '서울특별시';
+    if (a.indexOf('경기') === 0) return '경기도';
+    if (a.indexOf('인천') === 0) return '인천광역시';
+    if (a.indexOf('강원') === 0) return '강원특별자치도';
+    if (a.indexOf('충북') === 0 || a.indexOf('충청북') === 0) return '충청북도';
+    if (a.indexOf('충남') === 0 || a.indexOf('충청남') === 0) return '충청남도';
+    if (a.indexOf('대전') === 0) return '대전광역시';
+    if (a.indexOf('세종') === 0) return '세종특별자치시';
+    if (a.indexOf('전북') === 0) return '전북특별자치도';
+    if (a.indexOf('전남') === 0 || a.indexOf('전라남') === 0) return GJ_GU.indexOf(gu) >= 0 ? '광주광역시' : '전라남도';
+    if (a.indexOf('광주') === 0) return '광주광역시';
+    if (a.indexOf('경북') === 0 || a.indexOf('경상북') === 0) return '경상북도';
+    if (a.indexOf('경남') === 0 || a.indexOf('경상남') === 0) return '경상남도';
+    if (a.indexOf('부산') === 0) return '부산광역시';
+    if (a.indexOf('대구') === 0) return '대구광역시';
+    if (a.indexOf('울산') === 0) return '울산광역시';
+    if (a.indexOf('제주') === 0) return '제주특별자치도';
+    return '';
+  }
+  if (s.indexOf('서울') === 0) return '서울특별시';
+  if (s.indexOf('부산') === 0) return '부산광역시';
+  if (s.indexOf('대구') === 0) return '대구광역시';
+  if (s.indexOf('인천') === 0) return '인천광역시';
+  if (s.indexOf('광주') === 0) return '광주광역시';
+  if (s.indexOf('대전') === 0) return '대전광역시';
+  if (s.indexOf('울산') === 0) return '울산광역시';
+  if (s.indexOf('세종') === 0) return '세종특별자치시';
+  if (s.indexOf('경기') === 0) return '경기도';
+  if (s.indexOf('강원') === 0) return '강원특별자치도';
+  if (s.indexOf('충북') === 0 || s.indexOf('충청북') === 0) return '충청북도';
+  if (s.indexOf('충남') === 0 || s.indexOf('충청남') === 0) return '충청남도';
+  if (s.indexOf('전북') === 0) return '전북특별자치도';
+  if (s.indexOf('전남') === 0 || s.indexOf('전라남') === 0) return GJ_GU.indexOf(gu) >= 0 ? '광주광역시' : '전라남도';
+  if (s.indexOf('경북') === 0 || s.indexOf('경상북') === 0) return '경상북도';
+  if (s.indexOf('경남') === 0 || s.indexOf('경상남') === 0) return '경상남도';
+  if (s.indexOf('제주') === 0) return '제주특별자치도';
+  return s;
+}
+
+function buildShareIndex() {
+  shareIndex = { sido: new Map(), gu: new Map() };
+  for (let i = 0; i < ITEMS.length; i++) {
+    const it = ITEMS[i];
+    if (isHidden(it.n)) continue;
+    const cs = canonSido(it);
+    if (!cs) continue;
+    shareIndex.sido.set(cs, (shareIndex.sido.get(cs) || 0) + 1);
+    if (it.gu) {
+      if (!shareIndex.gu.has(cs)) shareIndex.gu.set(cs, new Map());
+      const gm = shareIndex.gu.get(cs);
+      gm.set(it.gu, (gm.get(it.gu) || 0) + 1);
+    }
+  }
+}
+
+function splitListParam(v) {
+  if (!v) return [];
+  let s = v;
+  try { s = decodeURIComponent(v); } catch (e) { s = v; }
+  return s.split(',').map(x => x.trim()).filter(Boolean);
+}
+
+function parseShareFromUrl() {
+  const p = new URLSearchParams(location.search);
+  const sido = splitListParam(p.get('sido'));
+  const gu = splitListParam(p.get('gu'));
+  const dong = splitListParam(p.get('dong'));
+  const hasWish = p.has('wish');
+  const wishIds = splitListParam(p.get('wish')).map(Number).filter(n => Number.isFinite(n));
+  const shareFlag = p.get('share') === '1';
+  if (!(shareFlag || sido.length || gu.length || dong.length || hasWish)) return;
+  let kind = p.get('kind') || 'all';
+  let cat = p.get('cat') || 'all';
+  if (!KINDS.some(k => k[0] === kind)) kind = 'all';
+  if (cat !== 'all' && kind === 'all') {
+    if (FOOD_CATS.some(c => c[0] === cat)) kind = 'food';
+    else if (PLACE_CATS.some(c => c[0] === cat)) kind = 'places';
+    else if (TRAVEL_CATS.some(c => c[0] === cat)) kind = 'travel';
+    else cat = 'all';
+  }
+  if (kind === 'all') cat = 'all';
+  shareState = { active: true, sido, gu, dong, kind, cat, wishOnly: hasWish, wishSet: new Set(wishIds) };
+  state.region = 'all';
+  state.kind = 'all';
+  state.cat = 'all';
+  state.mode = 'all';
+}
+
+function matchesShare(it) {
+  if (!shareState.active) return true;
+  if (shareState.sido.length && shareState.sido.indexOf(canonSido(it)) < 0) return false;
+  if (shareState.gu.length && shareState.gu.indexOf(it.gu || '') < 0) return false;
+  if (shareState.dong.length && shareState.dong.indexOf(it.dong || '') < 0) return false;
+  if (shareState.wishOnly && !shareState.wishSet.has(it.n)) return false;
+  if (shareState.kind !== 'all' && !matchKind(it, shareState.kind)) return false;
+  if (shareState.cat !== 'all' && !matchCat(it, shareState.kind, shareState.cat)) return false;
+  return true;
+}
+function countShareMatches() {
+  if (!shareState.active) return 0;
+  let c = 0;
+  for (let i = 0; i < ITEMS.length; i++) {
+    if (!isHidden(ITEMS[i].n) && matchesShare(ITEMS[i])) c++;
+  }
+  return c;
+}
+function shareKindWord(kind) {
+  if (kind === 'food') return '맛집';
+  if (kind === 'places') return '라이프·스팟';
+  if (kind === 'travel') return '여행';
+  return '맛집·스팟';
+}
+function catLabelOf(kind, cat) {
+  const list = kind === 'food' ? FOOD_CATS : (kind === 'travel' ? TRAVEL_CATS : PLACE_CATS);
+  const row = list.find(c => c[0] === cat);
+  return row ? row[1] : cat;
+}
+
+function renderShareBanner() {
+  const b = document.getElementById('shareBanner');
+  if (!b) return;
+  if (!shareState.active) { b.classList.remove('show'); return; }
+  b.classList.add('show');
+  const locs = shareState.gu.length ? shareState.gu : shareState.sido;
+  const locTxt = locs.length ? locs.join(' · ') : '전체 지역';
+  document.getElementById('shareBannerTitle').textContent =
+    `📍 ${locTxt} ${shareKindWord(shareState.kind)} 모음 (${countShareMatches().toLocaleString()}곳)`;
+  const bits = [];
+  if (shareState.cat !== 'all') bits.push('업종: ' + catLabelOf(shareState.kind, shareState.cat));
+  if (shareState.wishOnly) bits.push(`📌 꼭 가볼 곳만 (${shareState.wishSet.size}곳)`);
+  document.getElementById('shareBannerSub').textContent =
+    '공유 링크로 연 화면이에요 · 조건에 맞는 곳만 보여요' + (bits.length ? ' · ' + bits.join(' · ') : '');
+}
+
+function exitShareMode() {
+  shareState = { active: false, sido: [], gu: [], dong: [], kind: 'all', cat: 'all', wishOnly: false, wishSet: new Set() };
+  const p = new URLSearchParams(location.search);
+  ['share', 'sido', 'gu', 'dong', 'kind', 'cat', 'wish'].forEach(k => p.delete(k));
+  const qs = p.toString();
+  try { history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) {}
+  state.region = 'all';
+  state.kind = 'all';
+  state.cat = 'all';
+  state.mode = 'all';
+  state.limit = 60;
+  if (viewMode === 'course') {
+    if (preShareCourse) { courseState.sido = preShareCourse.sido; courseState.gu = preShareCourse.gu; preShareCourse = null; }
+    else { courseState.sido = '서울'; courseState.gu = '송파구'; }
+    renderCourseAll();
+  }
+  renderShareBanner();
+  renderStrips();
+  render();
+}
+
+function regionToShareSelection() {
+  const map = {
+    '송파구': [['서울특별시'], ['송파구']],
+    '강남구': [['서울특별시'], ['강남구']],
+    '서울기타': [['서울특별시'], []],
+    '경기도': [['경기도'], []],
+    '제주특별자치도': [['제주특별자치도'], []],
+    '강원특별자치도': [['강원특별자치도'], []],
+    '인천광역시': [['인천광역시'], []],
+    '전남광주': [['전라남도', '광주광역시'], []],
+    '충청대전': [['충청북도', '충청남도', '대전광역시', '세종특별자치시'], []],
+    '부산영남': [['부산광역시', '경상남도', '경상북도', '대구광역시', '울산광역시'], []]
+  };
+  return map[state.region] || [[], []];
+}
+
+function shareDraftMatch(it) {
+  if (isHidden(it.n)) return false;
+  if (shareUI.sido.size && !shareUI.sido.has(canonSido(it))) return false;
+  if (shareUI.gu.size && !shareUI.gu.has(it.gu || '')) return false;
+  if (shareUI.kind !== 'all' && !matchKind(it, shareUI.kind)) return false;
+  if (shareUI.cat !== 'all' && !matchCat(it, shareUI.kind, shareUI.cat)) return false;
+  if (shareUI.wishOnly && !wishSet.has(it.n)) return false;
+  return true;
+}
+function countShareDraft() {
+  let c = 0;
+  for (let i = 0; i < ITEMS.length; i++) if (shareDraftMatch(ITEMS[i])) c++;
+  return c;
+}
+function shareDraftLocationLabel() {
+  const gus = [...shareUI.gu];
+  const sidos = [...shareUI.sido];
+  if (gus.length) return gus.join(' · ');
+  if (sidos.length) return sidos.join(' · ');
+  return '전체 지역';
+}
+
+function buildShareUrl() {
+  const p = new URLSearchParams();
+  p.set('share', '1');
+  if (shareUI.sido.size) p.set('sido', [...shareUI.sido].join(','));
+  if (shareUI.gu.size) p.set('gu', [...shareUI.gu].join(','));
+  if (shareUI.kind !== 'all') p.set('kind', shareUI.kind);
+  if (shareUI.kind !== 'all' && shareUI.cat !== 'all') p.set('cat', shareUI.cat);
+  if (shareUI.wishOnly) p.set('wish', [...wishSet].join(','));
+  const curV = new URLSearchParams(location.search).get('v');
+  p.set('v', curV || SHARE_VERSION);
+  const base = location.href.split('#')[0].split('?')[0];
+  return (base + '?' + p.toString()).replace(/%2C/g, ',');
+}
+
+function renderShareModal() {
+  const sidos = [...shareIndex.sido.entries()].sort((a, b) => b[1] - a[1]);
+  document.getElementById('shareSido').innerHTML = sidos.map(([s, n]) => {
+    const on = shareUI.sido.has(s);
+    return `<button class="share-chip${on ? ' on' : ''}" type="button" data-share-sido="${esc(s)}">${esc(SIDO_SHORT[s] || s)}<span class="cnum">${n.toLocaleString()}</span></button>`;
+  }).join('');
+  const guBox = document.getElementById('shareGu');
+  if (!shareUI.sido.size) {
+    guBox.innerHTML = '<div class="share-hint">시·도를 먼저 고르면 구·시를 고를 수 있어요. (시·도만 고르면 그 지역 전체가 공유돼요)</div>';
+  } else {
+    const guCounts = new Map();
+    shareUI.sido.forEach(s => {
+      const gm = shareIndex.gu.get(s);
+      if (gm) gm.forEach((c, g) => guCounts.set(g, (guCounts.get(g) || 0) + c));
+    });
+    const list = [...guCounts.entries()].sort((a, b) => b[1] - a[1]);
+    guBox.innerHTML = list.length
+      ? list.map(([g, n]) => `<button class="share-chip${shareUI.gu.has(g) ? ' on' : ''}" type="button" data-share-gu="${esc(g)}">${esc(g)}<span class="cnum">${n.toLocaleString()}</span></button>`).join('')
+      : '<div class="share-hint">이 지역에는 구·시 정보가 없어요.</div>';
+  }
+  const kindSel = document.getElementById('shareKind');
+  kindSel.innerHTML = KINDS.map(([k, l]) => `<option value="${k}"${shareUI.kind === k ? ' selected' : ''}>${l}</option>`).join('');
+  const catSel = document.getElementById('shareCat');
+  if (shareUI.kind === 'all') {
+    catSel.disabled = true;
+    catSel.innerHTML = '<option value="all">업종 전체</option>';
+  } else {
+    catSel.disabled = false;
+    const list = shareUI.kind === 'food' ? FOOD_CATS : (shareUI.kind === 'travel' ? TRAVEL_CATS : PLACE_CATS);
+    catSel.innerHTML = list.map(([k, l]) => `<option value="${esc(k)}"${shareUI.cat === k ? ' selected' : ''}>${l}</option>`).join('');
+  }
+  document.getElementById('shareWishOnly').checked = !!shareUI.wishOnly;
+  document.getElementById('shareWishCount').textContent = `(내가 체크한 ${visibleWishCount()}곳)`;
+  const cnt = countShareDraft();
+  const loc = shareDraftLocationLabel();
+  const kindTxt = shareUI.kind === 'all' ? '' : (' · ' + shareKindWord(shareUI.kind) + (shareUI.cat !== 'all' ? ' · ' + catLabelOf(shareUI.kind, shareUI.cat) : ''));
+  document.getElementById('sharePreview').textContent =
+    `선택된 조건: ${loc}${kindTxt}${shareUI.wishOnly ? ' · 📌 꼭 가볼 곳만' : ''} · ${cnt.toLocaleString()}곳`;
+  document.getElementById('shareUrl').value = buildShareUrl();
+  document.getElementById('shareNativeBtn').style.display = navigator.share ? 'inline-block' : 'none';
+}
+
+function openShareModal() {
+  buildShareIndex();
+  if (shareState.active) {
+    shareUI = { sido: new Set(shareState.sido), gu: new Set(shareState.gu), kind: shareState.kind, cat: shareState.cat, wishOnly: shareState.wishOnly };
+  } else {
+    const sel = regionToShareSelection();
+    shareUI = { sido: new Set(sel[0]), gu: new Set(sel[1]), kind: state.kind, cat: state.cat, wishOnly: !!state.wishOnly };
+  }
+  renderShareModal();
+  document.getElementById('shareModal').classList.add('open');
+}
+function closeShareModal() {
+  document.getElementById('shareModal').classList.remove('open');
+}
+function copyShareUrl() {
+  const inp = document.getElementById('shareUrl');
+  const url = inp.value;
+  const ok = () => showCourseToast('공유 링크를 복사했어요');
+  const fallback = () => {
+    try { inp.focus(); inp.select(); inp.setSelectionRange(0, url.length); } catch (e) {}
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+    showCourseToast(copied ? '공유 링크를 복사했어요' : '링크를 길게 눌러 복사해 주세요');
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(ok).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+function openSharePreview() {
+  const url = buildShareUrl();
+  window.open(url, '_blank', 'noopener');
+}
+function shareNative() {
+  const url = buildShareUrl();
+  if (!navigator.share) { copyShareUrl(); return; }
+  navigator.share({
+    title: '맛벌이 로드 · ' + shareDraftLocationLabel(),
+    text: '맛벌이 로드에서 고른 맛집 모음이에요',
+    url
+  }).catch(() => {});
+}
+
+(function initShareUI() {
+  document.getElementById('shareBtn').addEventListener('click', openShareModal);
+  document.getElementById('shareClose').addEventListener('click', closeShareModal);
+  document.getElementById('shareModal').addEventListener('click', e => { if (e.target.id === 'shareModal') closeShareModal(); });
+  document.getElementById('shareSido').addEventListener('click', e => {
+    const b = e.target.closest('[data-share-sido]');
+    if (!b) return;
+    const s = b.getAttribute('data-share-sido');
+    if (shareUI.sido.has(s)) shareUI.sido.delete(s); else shareUI.sido.add(s);
+    if (shareUI.gu.size) {
+      const avail = new Set();
+      shareUI.sido.forEach(sd => { const gm = shareIndex.gu.get(sd); if (gm) gm.forEach((c, g) => avail.add(g)); });
+      [...shareUI.gu].forEach(g => { if (!avail.has(g)) shareUI.gu.delete(g); });
+    }
+    renderShareModal();
+  });
+  document.getElementById('shareGu').addEventListener('click', e => {
+    const b = e.target.closest('[data-share-gu]');
+    if (!b) return;
+    const g = b.getAttribute('data-share-gu');
+    if (shareUI.gu.has(g)) shareUI.gu.delete(g); else shareUI.gu.add(g);
+    renderShareModal();
+  });
+  document.getElementById('shareKind').addEventListener('change', e => {
+    shareUI.kind = e.target.value;
+    shareUI.cat = 'all';
+    renderShareModal();
+  });
+  document.getElementById('shareCat').addEventListener('change', e => {
+    shareUI.cat = e.target.value;
+    renderShareModal();
+  });
+  document.getElementById('shareWishOnly').addEventListener('change', e => {
+    shareUI.wishOnly = e.target.checked;
+    renderShareModal();
+  });
+  document.getElementById('shareCopy').addEventListener('click', copyShareUrl);
+  document.getElementById('sharePreviewBtn').addEventListener('click', openSharePreview);
+  document.getElementById('shareNativeBtn').addEventListener('click', shareNative);
+  document.getElementById('shareExit').addEventListener('click', exitShareMode);
+  document.getElementById('shareUrl').addEventListener('focus', e => e.target.select());
+})();
+
+document.getElementById('openNowBtn').addEventListener('click', () => {
+  if (hoursRegisteredCount() === 0) {
+    showCourseToast('영업시간 데이터는 순차 반영 중이에요');
+    return;
+  }
+  state.openNow = !state.openNow;
+  state.limit = 60;
+  renderQuickToggles();
+  renderStrips();
+  render();
+  if (viewMode === 'course') renderCourseAll();
+});
+document.getElementById('wishOnlyBtn').addEventListener('click', () => {
+  state.wishOnly = !state.wishOnly;
+  state.limit = 60;
+  renderQuickToggles();
+  renderStrips();
+  render();
+  if (viewMode === 'course') renderCourseAll();
+});
+
+buildShareIndex();
+parseShareFromUrl();
 
 updateVisitedCount();
 renderStrips();
@@ -1912,6 +2838,9 @@ function courseBaseOK(it) {
   if (isHidden(it.n)) return false;
   if (!hasXY(it)) return false;
   if ((it.ntc || '').indexOf('폐업') >= 0) return false;
+  if (!matchesShare(it)) return false;
+  if (state.wishOnly && !isWish(it.n)) return false;
+  if (state.openNow && computeHoursStatus(it).status !== 'open') return false;
   return true;
 }
 
@@ -1987,13 +2916,36 @@ function syncCourseRegionFromMain() {
   return true;
 }
 
+/* 공유 모드에서는 공유된 지역만 코스 후보에 보이도록 코스 지역을 맞춰요 */
+function syncCourseForShare() {
+  if (preShareCourse === null) preShareCourse = { sido: courseState.sido, gu: courseState.gu };
+  if (shareState.sido.length === 1) {
+    const keyMap = {
+      '서울특별시': '서울', '경기도': '경기', '인천광역시': '인천', '제주특별자치도': '제주', '강원특별자치도': '강원',
+      '충청북도': '충청대전', '충청남도': '충청대전', '대전광역시': '충청대전', '세종특별자치시': '충청대전',
+      '전북특별자치도': '전라광주', '전라남도': '전라광주', '광주광역시': '전라광주',
+      '경상북도': '대구경북', '경상남도': '부산경남', '부산광역시': '부산경남', '대구광역시': '대구경북', '울산광역시': '부산경남'
+    };
+    const k = keyMap[shareState.sido[0]];
+    if (k) {
+      courseState.sido = k;
+      courseState.gu = (k === '서울' && shareState.gu.length === 1) ? shareState.gu[0] : 'all';
+      return;
+    }
+  }
+  courseState.sido = 'all';
+  courseState.gu = 'all';
+}
+
 function openCourse() { setView('course'); }
 
 function closeCourse() { setView('list'); }
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && viewMode === 'course') {
-    setView('list');
+  if (e.key === 'Escape') {
+    const sm = document.getElementById('shareModal');
+    if (sm && sm.classList.contains('open')) return;
+    if (viewMode === 'course') setView('list');
   }
 });
 
@@ -2151,6 +3103,7 @@ function renderCourseList() {
         <div class="cd-name">${esc(it.name)}${nearMark}<span class="cat ${k === 'spot' ? 'pc' : ''}">${esc(it.cat || (k === 'spot' ? '스팟' : '음식점'))}</span></div>
         <div class="cd-sub">${esc(it.addr || '주소 정보 없음')}</div>
         <div class="cd-sub">${esc(courseItemMeta(it))}</div>
+        ${wishBtnHTML(it, 'cd-wish')}
       </div>
       <button class="cd-add" type="button" data-add="${it.n}">${sel ? '✓ 선택됨' : '+ 담기'}</button>
     </div>`;
@@ -2175,6 +3128,7 @@ function courseStopHTML(it, idx, total) {
       ${meta ? `<div class="stop-sub">${esc(meta)}</div>` : ''}
       <div class="stop-addr">${esc(it.addr || '')}</div>
       <div class="stop-links">
+        ${wishBtnHTML(it, 'stop-wish')}
         <a href="${naverSearchUrl(it)}" target="_blank" rel="noopener">네이버지도 →</a>
         ${kakaoUrl(it) ? `<a href="${kakaoUrl(it)}" target="_blank" rel="noopener">카카오맵 →</a>` : ''}
       </div>
