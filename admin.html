@@ -390,6 +390,17 @@
     border: 1px solid #e9d5ff;
     text-decoration: none;
   }
+  .ibadge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #fdf2f8;
+    color: #be185d;
+    border: 1px solid #fbcfe8;
+    text-decoration: none;
+  }
   /* 🕒 운영시간 배지 (index.html과 같은 규칙) */
   .ahours {
     display: flex;
@@ -1216,6 +1227,7 @@ function render() {
         <div class="addr">${esc(it.addr || '주소 정보 없음')}</div>
         ${adminHoursHTML(it)}
         ${it.polle_url ? `<div><a class="pbadge" href="${esc(it.polle_url)}" target="_blank" rel="noopener">🟣 뽈레${it.polle_score ? ` ★${it.polle_score}` : ''}${it.polle_reviews ? ` (${Number(it.polle_reviews).toLocaleString()})` : ''}</a></div>` : ''}
+        ${it.insta_url ? `<div><a class="ibadge" href="${esc(it.insta_url)}" target="_blank" rel="noopener">📷 인스타그램 저장${it.insta_count > 1 ? ` · ${it.insta_count}개 게시물` : ''}</a></div>` : ''}
         <div class="actions">
           <div class="btn-group">
             <button class="btn-toggle ${wish ? 'on-wish' : ''}" type="button" onclick="toggleWish(${it.n})">

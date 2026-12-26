@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <link rel="apple-touch-icon" href="icon-192.png" />
 <title>맛벌이 로드 · 아카이브 (matbury)</title>
-<meta name="description" content="맛벌이 로드 (matbury) — 맛집 2,321곳 · 라이프·스팟 170곳 · 여행 487곳 · 총 2,978곳 큐레이션 아카이브" />
+<meta name="description" content="맛벌이 로드 (matbury) — 맛집 6,405곳 · 라이프·스팟 604곳 · 여행 1,595곳 · 총 8,604곳 큐레이션 아카이브" />
 <style>
   :root {
     --bg: #FAF7F2;
@@ -354,6 +354,17 @@
     border: 1px solid #e9d5ff;
   }
   .badge-polle:active { opacity: 0.7; }
+  .badge-insta {
+    font-size: 11.5px;
+    font-weight: 700;
+    background: #fdf2f8;
+    color: #be185d;
+    padding: 2px 7px;
+    border-radius: 6px;
+    text-decoration: none;
+    border: 1px solid #fbcfe8;
+  }
+  .badge-insta:active { opacity: 0.7; }
   .actions {
     display: flex;
     justify-content: space-between;
@@ -1126,7 +1137,7 @@
     <div class="hdr-row">
       <div>
         <h1 class="brand"><span class="brand-mark"><img src="matbury_logo_mark.png" alt="matbury 로고" width="34" height="34" /></span><span class="brand-name">맛벌이 로드</span></h1>
-        <div class="sub" id="archiveSub">맛집 2,321 · 라이프·스팟 170 · 여행 487 · 총 2,978곳 아카이브</div>
+        <div class="sub" id="archiveSub">맛집 6,405 · 라이프·스팟 604 · 여행 1,595 · 총 8,604곳 아카이브</div>
         <div class="sub2">가본 곳 <span id="visitedCount">0</span>곳 · 회식·미팅 <span id="meetingCount">0</span>곳 · 가격대 Google Maps 기준</div>
       </div>
       <div class="hdr-btns">
@@ -1143,7 +1154,7 @@
       <button class="vt-btn" id="vtCourse" type="button" onclick="setView('course')">🧭 추천 동선</button>
     </div>
   <div class="search-row">
-    <input id="q" type="search" placeholder="맛집·블루리본·전현무계획·뽈레·여행·계곡·숙소·라이프스팟 검색…" />
+    <input id="q" type="search" placeholder="맛집·인스타그램·블루리본·전현무계획·뽈레·여행·계곡·숙소·라이프스팟 검색…" />
     <div class="strip" id="kindStrip"></div>
     <div class="strip" id="regionStrip"></div>
     <div class="strip" id="catStrip"></div>
@@ -1161,6 +1172,7 @@
       <button class="mini-pill" data-mode="tag:🎖️ 블루리본" type="button">🎖️ 블루리본</button>
       <button class="mini-pill" data-mode="tag:📺 전현무계획" type="button">📺 전현무계획</button>
       <button class="mini-pill" data-mode="tag:🟣 뽈레" type="button">🟣 뽈레</button>
+      <button class="mini-pill" data-mode="tag:📷 인스타그램 저장" type="button">📷 인스타그램 저장</button>
       <button class="mini-pill" data-mode="notice" type="button">폐업·이전 주의</button>
     </div>
     <div class="quick-toggles" id="quickToggles">
@@ -1771,7 +1783,8 @@ function haystack(it) {
   if (v === undefined) {
     v = (it.name + ' ' + (it.cat || '') + ' ' + (it.addr || '') + ' ' + (it.cg || '') + ' ' +
       (it.tags || []).join(' ') + ' ' + (it.venue || '') + ' ' + (it.desc || '') + ' ' +
-      (it.entry || '') + ' ' + (it.period || '') + ' ' + (it.area || '')).toLowerCase();
+      (it.entry || '') + ' ' + (it.period || '') + ' ' + (it.area || '') + ' ' +
+      (it.insta_user || '') + ' ' + ((it.insta_folders || []).join(' '))).toLowerCase();
     _hayCache.set(it.n, v);
   }
   return v;
@@ -1853,7 +1866,10 @@ function cardHTML(it) {
   const polleBadge = it.polle_url
     ? `<a class="badge-polle" href="${esc(it.polle_url)}" target="_blank" rel="noopener">🟣 뽈레${it.polle_score ? ` ★${it.polle_score}` : ''}${it.polle_reviews ? ` (${Number(it.polle_reviews).toLocaleString()})` : ''}</a>`
     : '';
-  const tagBadges = (it.tags || []).filter(t => t !== '한식·고기' && t !== '중식·서양식' && t !== '🟣 뽈레').map(t => `<span class="badge-tag">${esc(t)}</span>`).join('');
+  const instaBadge = it.insta_url
+    ? `<a class="badge-insta" href="${esc(it.insta_url)}" target="_blank" rel="noopener">📷 인스타그램 저장${it.insta_count > 1 ? ` · ${it.insta_count}개 게시물` : ''}</a>`
+    : '';
+  const tagBadges = (it.tags || []).filter(t => t !== '한식·고기' && t !== '중식·서양식' && t !== '🟣 뽈레' && t !== '📷 인스타그램 저장').map(t => `<span class="badge-tag">${esc(t)}</span>`).join('');
   const lbls = (it.lbl || []).map(l => `<span class="badge-lbl">${esc(l)}</span>`).join('');
   const distBadge = (state.sortNear && state.myLat !== null && hasXY(it))
     ? `<span class="dist">${fmtDist(distKm(state.myLat, state.myLng, it.lat, it.lng))}</span>` : '';
@@ -1866,7 +1882,7 @@ function cardHTML(it) {
       </div>
       <div class="addr">${esc(it.addr || '주소 정보 없음')}</div>
       ${hoursRowHTML(it)}
-      ${(ntcBadge || polleBadge || tagBadges || lbls || it.memo) ? `<div class="badges">${ntcBadge}${polleBadge}${tagBadges}${lbls}${it.memo ? `<span class="badge-lbl">📝 ${esc(it.memo)}</span>` : ''}</div>` : ''}
+      ${(ntcBadge || polleBadge || instaBadge || tagBadges || lbls || it.memo) ? `<div class="badges">${ntcBadge}${polleBadge}${instaBadge}${tagBadges}${lbls}${it.memo ? `<span class="badge-lbl">📝 ${esc(it.memo)}</span>` : ''}</div>` : ''}
       <div class="actions">
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           ${wishBtnHTML(it)}
@@ -1903,6 +1919,7 @@ function placeCardHTML(it) {
       ${hoursRowHTML(it)}
       ${it.ntc || meta.length ? `<div class="pmeta">${it.ntc ? `<span class="badge-warn">${esc(it.ntc)}</span>` : ''}${meta.join('')}</div>` : ''}
       ${it.desc ? `<div class="pdesc">${esc(it.desc)}</div>` : ''}
+      ${it.insta_url ? `<div class="badges"><a class="badge-insta" href="${esc(it.insta_url)}" target="_blank" rel="noopener">📷 인스타그램 저장${it.insta_count > 1 ? ` · ${it.insta_count}개 게시물` : ''}</a></div>` : ''}
       <div class="actions">
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
           ${wishBtnHTML(it)}
