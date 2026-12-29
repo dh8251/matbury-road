@@ -1738,14 +1738,7 @@ function fmtDist(km) {
 }
 
 function sidoOf(it) {
-  const s = it.sido || '';
-  if (s === '서울') return '서울특별시';
-  if (!s && it.addr) {
-    if (it.addr.startsWith('서울')) return '서울특별시';
-    if (it.addr.startsWith('경기')) return '경기도';
-    if (it.addr.startsWith('전남') || it.addr.startsWith('전라남도')) return '전남광주통합특별시';
-  }
-  return s;
+  return canonSido(it);
 }
 
 function matchRegion(it, r) {
@@ -1755,9 +1748,9 @@ function matchRegion(it, r) {
   if (r === '강남구') return sido === '서울특별시' && it.gu === '강남구';
   if (r === '서울기타') return sido === '서울특별시' && it.gu !== '송파구' && it.gu !== '강남구';
   if (r === '경기도' || r === '제주특별자치도' || r === '강원특별자치도' || r === '인천광역시') return sido === r;
-  if (r === '전남광주') return sido.includes('전남') || sido.includes('광주') || sido.includes('전북');
-  if (r === '충청대전') return sido.includes('충청') || sido.includes('대전') || sido.includes('세종');
-  if (r === '부산영남') return sido.includes('부산') || sido.includes('경상') || sido.includes('대구');
+  if (r === '전남광주') return sido === '전라남도' || sido === '광주광역시' || sido === '전북특별자치도';
+  if (r === '충청대전') return sido === '충청북도' || sido === '충청남도' || sido === '대전광역시' || sido === '세종특별자치시';
+  if (r === '부산영남') return sido === '부산광역시' || sido === '경상북도' || sido === '경상남도' || sido === '대구광역시' || sido === '울산광역시';
   return true;
 }
 
